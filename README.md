@@ -1,5 +1,7 @@
 # Codex 长期项目管理与推理循环
 
+配套 Skill：[跨对话交接 codex-chat-handoff](codex-chat-handoff/SKILL.md) · [下载安装](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/tag/handoff-v1.0.0)。提供派单、收件、开工、退修与回读；不改变下方项目管理 Loop 的版本。
+
 **Codex Project Reasoning Loop · v1.4.0**
 
 总 Loop 管可复用方法，分项目 Loop 管本项目长期事实；每个具体项目再按需要划分“项目＋执行”两层。项目经验经过验证、去标识化和审查后返回总方法，形成双向改进循环；原生任务继续负责对话、实时状态与权限。
