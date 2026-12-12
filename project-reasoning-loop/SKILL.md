@@ -38,6 +38,8 @@ Skip a dedicated project loop for one-step, low-risk work with no meaningful res
 
 ## Run the bidirectional improvement cycle
 
+When a fix recurs or a simpler approach competes with the current one, [compare the original checks, actual use and costs](references/improvement-review.md). The optional `scripts/review_change.py` reads local evidence. Reconsider a failed lesson at its source.
+
 Use the two levels as a controlled improvement loop, not a one-way template hierarchy:
 
 1. The global Loop supplies reviewed cross-project methods and admission questions.
@@ -63,6 +65,8 @@ Native Codex state is authoritative for task transcript, live status, current ap
 Treat a new message as steering, not automatic cancellation. A question may be answered and the active outcome then resumed; a correction replaces only the affected assumption or step; a local pause stops only its named branch. Drop the prior objective only when the user cancels it, replaces it with an incompatible objective, pauses the whole task, or a real authority/choice/dependency boundary requires return to the user. A tool result, partial deliverable, status report, or finished phase is not task completion while authorized work and a safe next step remain.
 
 Read [references/native-codex-coordination.md](references/native-codex-coordination.md) before reorganizing several Codex tasks, creating loops for an existing project collection, or tuning Auto-review volume.
+
+For a delayed result, [verify the original turn and resume the affected step](references/task-lane-handoff.md#recover-a-cross-host-result). Change roles only after the old writer releases ownership. See the [optional two-tool example](references/loop-handoff-example.md).
 
 ## Separate project and execution task lanes
 

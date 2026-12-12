@@ -1,5 +1,15 @@
 # Release notes
 
+## v1.5.0 · 项目修复与复用验证
+
+原项目可继续使用现有记录。新增可选只读对照工具，区分同版缺项、冲突、修复、退化和方法漏用。跨主机返回按原回合核验，角色交替确认唯一写入权。新项目模板提示保留恢复点和失效条件。发行包附独立自检和合成交接示例。
+
+不含私有运行环境、常驻服务、审批变更或发布权限。验证对象为本地工具与合成回执，实际业务效果须由使用项目复验。
+
+### English
+
+Compare scoped evidence and costs with an optional read-only CLI. Resume from the original turn, preserve protected outcomes and separate delivery from acceptance. Existing records remain usable. No scheduler, private integrations, automatic promotion or live delivery guarantee.
+
 ## v1.4.0 - 2026-10-25
 
 ### 中文更新说明

@@ -13,3 +13,5 @@ description: Coordinate bounded cross-chat work in one project, including dispat
 4. **交还**：`done` 记录真实结果和证据，发方用 `status` 读回。校审确认需返修时以 `rework` 结算旧单，再用新稳定编号及 `previous` 引用它，明确新输入版本；不改旧单正文，也不重复领取。
 
 读 [接入与试跑](references/adapter.md) 获取命令、示例数据和宿主边界。脚本只写接收方选定的本地项目账本，无网络、无自动唤醒、无 CAD 或其他应用的操作接口。
+
+若新要求影响后续工序，按现有清单确定最早受影响步骤，先保留可复用成果。等待、复工或角色变化时先[按原回合核收](references/readback.md)。可选 `scripts/readback.cjs` 仅比较证据。两个组件可按[同号示例](references/loop-handoff-example.md)独立使用。

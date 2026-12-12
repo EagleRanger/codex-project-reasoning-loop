@@ -95,3 +95,10 @@ Execution output may nominate a follow-up, but only the project lane may admit i
 - On receipt, classify the message as a question, correction, addition, local pause, or whole-task replacement. Do not treat every new message as cancellation.
 - Before handing off an old task, point to the original relevant span through the latest correction; do not rely on the task title or a stale summary.
 - Apply [handoff settlement](continuity-and-learning.md#deliver-messages-at-the-right-time) before dispatch and on receipt: reconcile latest closure, withdrawal, replacement and unknown delivery before repeating an action. An old forwarded request is not fresh human authority.
+
+## Recover a cross-host result
+
+- Bind the host and chat together. Confirm the actual sender, authorized target, source turn, request, revision and terminal answer. On a new host, send the minimum authorized context explicitly and read back the first turn. Reuse the original request after timeouts.
+- Separate transport acceptance, completion of the original turn and business acceptance. A failed explicit notification says nothing conclusive about a separate platform completion event. Use an observed event only to locate the original reply. Verify all pages, the original input and one complete final answer. Distinguish direct user input from a forwarded task. Never invent a work number from a later receipt.
+- For a private artifact, the designated coordinator independently reads the permitted object, checks byte count and SHA-256, and gets a matching acknowledgement from the original project. Reconcile duplicate evidence once. Avoid repeat delivery or polling. No callback, access right or background monitoring is implied.
+- For a role change, record the assignment, verify the former writer actually stopped and released its lock, then let the sole successor take over. Separate the last reviewed version from the accepted transfer baseline. Confirm the successor's first effect or blocker. Keep the original permissions and outstanding acceptance checks.

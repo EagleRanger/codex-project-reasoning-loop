@@ -27,4 +27,6 @@
 
 发件方跟随宿主当前提供的原生聊天发送能力。若有 Codex 桌面 `send_message_to_thread`，仅在用户授权该目标时调用；发送正文包含原 ID、digest、对象版本、许可范围和验收位置，不把参数中的路径当权限。无法使用原生发送时，可由用户把同一封包交给目标对话；并不需要重写账本脚本。两端不是同一个可访问的本地账本时，本版本不提供同步。原生自动唤醒、其他应用发件适配、宿主日志采集和角色权限验证不随包发布。
 
-需要判断能否处理同版更正时，运行 `node scripts/handoff_order.cjs`，通过 stdin 给 `{context,items}`。其中 `context` 需要 `work,step,resume,scope,version,reads,produces,safe`，可带 `waitingFor,inFlight,paused`；每项是 `{id,relation:{scope,version,changes,requires,replyTo}}`。输出 `before`、`after`、`verify`、`wait` 或 `next_safe_point`。这只决定下一动作候选，并不改账本、强行抢占或解锁。目标方先真实保存/释放原动作，保留返回点和原输入版，核新版再续接；普通 FIFO 领取不跳过在办事项。
+需要判断能否处理同版更正时，运行 `node scripts/handoff_order.cjs`，通过 stdin 给 `{context,items}`。其中 `context` 需要 `work,step,resume,scope,version,reads,produces,safe`，可带 `waitingFor,inFlight,paused`；每项是 `{id,relation:{scope,version,changes,requires,replyTo}}`。输出 `before`、`before_step`、`after`、`verify`、`wait` 或 `next_safe_point`。这只决定下一动作候选，并不改账本、强行抢占或解锁。目标方先真实保存/释放原动作，保留返回点和原输入版，核新版再续接；普通 FIFO 领取不跳过在办事项。
+
+按需在 `context.upcoming` 传后续工序数组，每项为 `{step,reads,produces}`。同版修改只影响后续工序时，`before_step` 指向首个受影响的 `beforeStep`。先完成当前有效动作，重新核依赖和版次，再从返回点接回。修改当前产物也需核对，遇到暂停、在途或版本冲突先保留现场。排序器只提供建议，不能解除写入锁或替换项目授权。

@@ -31,7 +31,7 @@ Append durable decisions using the schema in the project-reasoning-loop Skill.
 """,
     "LESSONS.md": """# Project Lessons
 
-Record concrete events and validated project lessons. Do not place global rules here.
+Keep scoped evidence, the effective fix, a counterexample and what would invalidate it. Verify reuse on the next independent task.
 """,
     "GLOBAL_CANDIDATES.md": """# Cross-Project Reasoning Candidates
 
@@ -85,7 +85,7 @@ def project_loop_template(loop_id: str) -> str:
 - Review-policy version, budget, receipt, invalidation, and stop conditions:
 - Current side-effect authority and shared-resource ownership:
 - Irreversible-action containment and unknown-run reconciliation:
-- Rollback and recovery:
+- Rollback and recovery (current version, remaining outcome and safe return point):
 - Per-run manifest policy:
 
 ## Outbound to global loop

@@ -1,22 +1,18 @@
 # Codex 长期项目管理与推理循环
 
-配套 Skill：[跨对话交接 codex-chat-handoff](codex-chat-handoff/SKILL.md) · [下载安装](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/tag/handoff-v1.0.0)。提供派单、收件、开工、退修与回读；不改变下方项目管理 Loop 的版本。
+主线 [项目 Loop](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest) 和配套 [跨对话交接](codex-chat-handoff/SKILL.md) 单独安装。交接包请在[版本列表](https://github.com/EagleRanger/codex-project-reasoning-loop/releases)中选择 `handoff-` 标签下的 `codex-chat-handoff` 附件。两个版本线各自保留记录。
 
-**Codex Project Reasoning Loop · v1.4.0**
+**Codex Project Reasoning Loop · v1.5.0**
 
 总 Loop 管可复用方法，分项目 Loop 管本项目长期事实；每个具体项目再按需要划分“项目＋执行”两层。项目经验经过验证、去标识化和审查后返回总方法，形成双向改进循环；原生任务继续负责对话、实时状态与权限。
 
-## v1.4.0 本版重点
+## v1.5.0 更新
 
-1. **经验能被找到并采用：** 按实际对象与操作召回当前有效方法，而不是凭目录、标题或通用报错词选路线；找到方法不等于获得执行权限。
-2. **验收不与实现一起错：** 分类、摘要和代理指标先对照原始证据与区分性反例，分别判断实现、直接效果与用户验收。
-3. **长上下文按需读取：** 精简主入口、分支参考与当前项目读取视图协同，保留最新纠正、已验成果、未完事项和必要反例；不靠删除原始历史提速。
-4. **旧事不重派，主线不断档：** 交接和恢复核对最新结案、撤回和替代；追问、纠正或局部暂停按实际影响处理。
-5. **优化看完整交付：** 同等验收下比较耗时、等待、协调、返工与质量，不把少 token 或少调用直接当作效果。
+- [对照新旧做法](project-reasoning-loop/references/improvement-review.md)。同版回执逐项核对，保留已通过的成果。质量不降再看干预、复发、步骤与资源。
+- [交接与恢复](project-reasoning-loop/references/task-lane-handoff.md#recover-a-cross-host-result)。分清收到消息、执行结束和业务验收。角色接替核原写入权、版本和首个实际结果。
+- [联动示例](project-reasoning-loop/references/loop-handoff-example.md)。共用仓库的交接工具独立安装，本包不依赖它。
 
-使用时将内层 `project-reasoning-loop` 目录安装到自己的 Codex Skills 目录，再在新任务中请求使用 `$project-reasoning-loop`。已有项目优先复用原记录；没有方法索引时可用现有 Skill 和项目文档检索，不依赖作者本机注册表或私人服务。
-
-本版保持 Skill 名称、记录格式与验证器兼容。它提供工作流指令和辅助校验，不是后台强制拦截器；不承诺模型永不误判，也没有已证实的通用提速百分比。详细变更见 [更新记录](RELEASE_NOTES.md)。
+将内层 `project-reasoning-loop` 放入自己的 Skills 目录。现有项目继续用原记录。可选验证器需 Python 3.10 或更高版本。发行包在解压根目录运行 `python -B verify_distribution.py`，再进入内层目录运行 `python -B -m unittest discover -s scripts`。请先备份本机定制，在空目录验包。校验只核本地内容，不证明发布、实际提速或异机运行。详见[版本说明](RELEASE_NOTES.md)。
 
 ## 项目介绍 / Overview
 
@@ -132,10 +128,14 @@ project-reasoning-loop/
     context-lifecycle.md
     promotion-policy.md
     task-lane-handoff.md
+    improvement-review.md
+    loop-handoff-example.md
     validation-review-policy.md
     continuity-and-learning.md
   scripts/
     init_project.py
+    review_change.py
+    test_review_change.py
     validate_records.py
     validate_component_registry.py
     test_validate_component_registry.py
@@ -144,26 +144,9 @@ project-reasoning-loop/
 
 ## Installation
 
-Clone this repository and copy the inner `project-reasoning-loop` folder into your Codex skills directory.
+Download the project-reasoning-loop ZIP from the [main release](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest). Extract it into an empty directory. From the extracted root, run `python -B verify_distribution.py` and check that `verified` is true. Copy only the inner `project-reasoning-loop` folder into your Codex skills directory. Stop if the destination already exists.
 
-Windows PowerShell:
-
-```powershell
-git clone https://github.com/EagleRanger/codex-project-reasoning-loop.git
-Copy-Item -Recurse -Force `
-  .\codex-project-reasoning-loop\project-reasoning-loop `
-  "$env:USERPROFILE\.codex\skills\project-reasoning-loop"
-```
-
-macOS or Linux:
-
-```bash
-git clone https://github.com/EagleRanger/codex-project-reasoning-loop.git
-cp -R ./codex-project-reasoning-loop/project-reasoning-loop \
-  ~/.codex/skills/project-reasoning-loop
-```
-
-Start a new Codex task after installation so the Skill list is refreshed.
+For an upgrade, test the new version in a separate directory. Preserve your project records. Move the old Skill outside the search path and keep a verified backup. To roll back, move the new copy aside and restore the previous directory. Start a new Codex task to refresh the Skill list.
 
 ## Quick start
 

@@ -1,0 +1,27 @@
+{
+  "name": "codex-chat-handoff",
+  "version": "handoff-v1.1.0",
+  "source_tag": "handoff-v1.0.0",
+  "source_sha256": "658ed140c529c150eeb76f217737d4f53df72199c8e106592bab83a10bac0cca",
+  "source_url": "https://github.com/EagleRanger/codex-project-reasoning-loop/releases/tag/handoff-v1.0.0",
+  "entrypoints": {
+    "codex-chat-handoff": "SKILL.md"
+  },
+  "install": "把完整的 codex-chat-handoff 目录放到宿主 Skills 目录，保留目录名。",
+  "requires": "Node.js with node:sqlite (tested on 24). Optional package verification uses Python.",
+  "check": "node --test scripts/handoff.test.cjs scripts/readback.test.cjs",
+  "files": {
+    "LICENSE": "f8e48b557d7b0ed71d1f7c600e7d4477029bd48631d9a56c567ffb787ebcc710",
+    "README.md": "bc7ee0130455821a35aca6ada81ea489a40bbb20721e06c16a0d2f571cfff581",
+    "references/adapter.md": "923d24bbe8610581eff72ecb06ada12ff58a53030af0dbd3dfc543cb88622f21",
+    "references/loop-handoff-example.md": "6e7ea01dd6f6e458b70cb26993fe4ec4dd4f55ef6d6c09df93d7dfa1ed694a01",
+    "references/readback.md": "5e42ef9ee61ab3429c65048992a2104e3eaeb36791cbe7b3469eccb1db82033e",
+    "scripts/handoff.cjs": "897b744edda00d4e3622898ed58eca270fcf4a6f98bda61f405d97653ed7dce3",
+    "scripts/handoff.test.cjs": "b3e9fd5bc1d33cc8dd39ac268e2422eb04360be73980e13154a55fbc437968db",
+    "scripts/handoff_order.cjs": "fc406252f63e687b44eeb878fa65435f689017dcc2273eef650ef94937618bcc",
+    "scripts/readback.cjs": "cc3330d92874479aded41477fd53a064a6eb98d10a16afae9f8034803d57f36a",
+    "scripts/readback.test.cjs": "5c5305457782b56e1ad86651cbe7e6c5ea27b64983a53fb51eae9ffb593bcc17",
+    "SKILL.md": "5effc4b3bce7a522bbb29f7d9309a0a47ddf15547dc637150ca017932d617dc2",
+    "verify_distribution.py": "72faa2fb059caf577f8231f792e8c6276b67e3d4279d2c854b8a7fc0f215705c"
+  }
+}
