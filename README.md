@@ -1,35 +1,34 @@
 # Project Reasoning Loop
 
-**让 Codex 自己查错、修复，把这次踩过的坑变成下次能跑的测试。**
+**让 Codex 在完成任务的同时，主动发现问题，持续改进工作方法。**
 
-昨天修好的功能，今天一重构又坏了。换个对话，之前试过哪些办法、哪些功能不能动，还得再讲一遍。
+报告交得准时，数字也都对。可你只改了个标题，AI 却把几十张表又算了一遍。这样的流程能通过验收，却白白浪费了时间。
 
-Project Reasoning Loop 是给长期项目用的 Codex Skill。它让 Codex 对照你的要求检查实际结果，发现偏差就追查原因，在授权范围内修复，再按你平时的用法重试。有效的改法、适用条件和失败样例都留在项目里，换个对话也能接着做。
+Project Reasoning Loop 是给长期项目用的 Codex Skill。它让 Codex 在交付结果的同时，回头看自己是怎么完成任务的。哪些步骤做了两遍？哪些决定每次都要你提醒？哪些改动总会牵连其他功能？
+
+找到值得改的地方，Codex 就能在授权范围内试一种更好的做法，用同样的标准比较前后效果。**验证有效的改法写回项目，下次直接用，再从实际结果里找下一处改进。**
 
 [下载 v2.0.0](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.0.0/project-reasoning-loop-v2.0.0.zip) · [快速上手](#start) · [更新记录](RELEASE_NOTES.md) · [English](#english)
 
-## 修好这一次，下次怎么办？
+## 报告已经做对了，还能怎么改？
 
-假设你让 Codex 写了一个整理资料的工具。先放 A 再放 B，两份都能找到。先放 B 再放 A，就漏了 A。
+假设 Codex 检查了最近几次改稿，发现无论改哪里，程序都会重新读表、计算、绘图、排版。它可以把计算和排版拆开，让每次修改只重做受影响的部分。
 
-只测第一种顺序，程序每次都能通过。用这个 Skill 时，Codex 会先复现漏项，修正读取逻辑，再换几个条件检查。
+| 你提出的修改 | 改进后的流程 | 怎么知道没改坏 |
+| --- | --- | --- |
+| 只改报告标题 | 复用已核实的数据和图表，重新排版 | 新标题显示完整，数字和图表保持原样 |
+| 更正一张表 | 重算受影响的指标，更新相关图表和摘要 | 对照原表，检查正文、图表和结论是否一致 |
+| 补交一份缺失的资料 | 从上次停下的步骤接着做 | 新资料已经纳入，之前完成的工作没有重复 |
 
-| 怎么试 | 怎样才算改对了 |
-| --- | --- |
-| 按原顺序放入 A、B | 两份都能找到 |
-| 改成 B、A，或给 B 多加一栏备注 | 两份仍然都能找到 |
-| 让 B 过期，或换成暂时无法识别的类型 | 保留 A，单独列出 B 等待核对 |
-| 把 B 恢复成有效资料 | 两份都能继续处理 |
+假设流程从六步减到四步，值得保留吗？如果每次都要你多确认一遍，就得把这笔代价也算进去。如果质量相同、人工介入和资源消耗都没增加，再换一份报告试一遍。仍然有效，就把新做法用到后续任务里。
 
-把 **“先放 B 再放 A”写成回归测试**，这次的教训就留在了项目里。下次重构再跑一遍，如果又漏了 A，测试就会报错。
+**自我提升的效果，要看下一次任务。** 换个对话、换一批数据，Codex 还能沿用更省事的流程，少让你重复提醒，才说明这次优化真正起了作用。
 
-[查看修前修后的对照示例](project-reasoning-loop/references/improvement-review.md#variations)
+## v2.0.0 怎么帮你判断改进是否有效
 
-## v2.0.0 改进了什么
-
-- **动手前，先查会影响谁。** 对照修改前后的组件清单。即使某个模块已改名或删除，也能从旧记录找回依赖它的功能。[查看方法](project-reasoning-loop/references/improvement-review.md#impact)
-- **修完后，换个条件再试。** 在上面的例子里，换顺序不该漏项，资料过期却必须改变处理方式。[查看变化测试](project-reasoning-loop/scripts/review_variations.py)
-- **判断改法值不值得留。** 先看原问题有没有解决、旧功能有没有受损。在质量不变或更好的前提下，再看返工少了几次、你少介入几次、节省了多少步骤和资源。[查看对照工具](project-reasoning-loop/scripts/review_change.py)
+- **找出多余的工作。** [对照改动前后的组件关系](project-reasoning-loop/references/improvement-review.md#impact)，查清哪些步骤依赖这次改动，哪些结果可以复用。
+- **试试换个条件还管不管用。** [运行变化测试](project-reasoning-loop/references/improvement-review.md#variations)，确认换个顺序仍能找全资料，遇到过期内容也能停下核对。
+- **比较新旧做法。** [对照实际结果](project-reasoning-loop/scripts/review_change.py)，先看交付质量，再看返工、人工介入、步骤和资源消耗。证据不足的部分留待验证。
 
 <a id="start"></a>
 ## 快速上手
@@ -38,13 +37,14 @@ Project Reasoning Loop 是给长期项目用的 Codex Skill。它让 Codex 对�
 2. 新开一个 Codex 对话，选中你的项目，发送下面这段话。
 
 ```text
-用 $project-reasoning-loop 检查这个项目。
-先找出最近反复返工的一个问题，复现它，查清原因，再做最小修复。
-用原来失败的例子、已经通过的例子和一种新情况复测。
-告诉我还有什么没验证，把有效的改法和测试留在项目里。
+用 $project-reasoning-loop 复盘这个项目最近几次任务。
+即使结果都对，也找找哪些步骤重复、哪些地方总要我介入。
+挑一个最值得改的地方，先用原流程做对照，再在授权范围内试新方法。
+用同一套标准验收，换个同类例子再测一次。
+告诉我省了什么、增加了什么代价。有效就更新实际流程，没改善就保留原做法。
 ```
 
-也可以先试用自带的例子。在仓库或解压目录运行以下命令，需要 Python 3.10 及以上版本。
+想先试试验证工具？在仓库或解压目录运行这个整理资料的示例，需要 Python 3.10 及以上版本。
 
 ```bash
 python -B project-reasoning-loop/scripts/review_variations.py --demo
@@ -75,14 +75,14 @@ python -B -m unittest discover -s project-reasoning-loop/scripts
 | 为什么改成现在这样 | `DECISIONS.md` |
 | 哪个办法有效，换什么条件会失效 | `LESSONS.md` |
 
-**改进会积累在项目的代码、测试和工作方法里。** 这个 Skill 不训练模型，不在后台自行启动任务，也不改变 Codex 的操作权限。
+项目越做越好，靠的是代码、测试和工作方法持续更新。这个 Skill 不改变模型参数，不在后台自行启动任务，也不扩大 Codex 的操作权限。
 
 如果需要在多个对话之间交接任务，可另装 [codex-chat-handoff](codex-chat-handoff/SKILL.md)。在[版本列表](https://github.com/EagleRanger/codex-project-reasoning-loop/releases)中选择 `handoff-` 开头的版本。[查看两者如何配合](project-reasoning-loop/references/loop-handoff-example.md)
 
 <a id="中文要点"></a>
 ## 什么时候最有用
 
-- [日常开发与纠错](project-reasoning-loop/references/improvement-review.md)　小改动直接验结果。重构时顺着依赖查影响，优先保住原来做对的部分。
+- [日常开发与优化](project-reasoning-loop/references/improvement-review.md)　小改动直接验结果。重构时顺着依赖查影响，优先保住原来做对的部分。
 - [中途改要求](project-reasoning-loop/references/task-lane-handoff.md)　先核实已经发生的操作，只重排受影响的步骤。回答完临时问题后接回未完成的任务。
 - [长对话接续](project-reasoning-loop/references/context-lifecycle.md)　把目标、未完项和恢复位置写清楚，再用精简记录试着接手一次。归档和删除另行确认。
 - [跨项目复用](project-reasoning-loop/references/promotion-policy.md)　先在原项目里验证。换个项目也成立，再去掉私有信息，交由维护者决定是否推广。
@@ -96,7 +96,7 @@ python -B -m unittest discover -s project-reasoning-loop/scripts
 
 <a id="why-this-exists"></a>
 
-Project Reasoning Loop helps Codex catch mistakes, fix them and check that the fix holds when the inputs change. A useful fix leaves behind a test that would have caught the original bug. Future sessions can pick up the project's goals, decisions and verified examples without replaying every conversation.
+Project Reasoning Loop helps Codex improve how it works, even when the result is already correct. It guides Codex to spot repeated work and unnecessary handoffs, try a simpler approach, and compare both versions against the same acceptance criteria. A change earns its place in the project when it holds up on another real task without compromising quality. The next session can build on that evidence.
 
 Try `python -B project-reasoning-loop/scripts/review_variations.py --demo` from the repository root. Six synthetic cases cover ordering, extra fields, stale data, unknown types and recovery. The [review guide](project-reasoning-loop/references/improvement-review.md) shows how to compare results from your own workflow. The Skill runs within existing permissions and does not train a model or install a background service.
 
