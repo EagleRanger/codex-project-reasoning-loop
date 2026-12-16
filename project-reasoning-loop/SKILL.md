@@ -38,6 +38,8 @@ Skip a dedicated project loop for one-step, low-risk work with no meaningful res
 
 ## Run the bidirectional improvement cycle
 
+For a change that could affect other modules, [trace the old and new dependencies](references/improvement-review.md#impact). Pick the smallest [variation](references/improvement-review.md#variations) that could expose a mistaken assumption. Check one property that should survive and one condition that should change the decision. Preserve independently verified results. Resume affected actions only when their prerequisites hold.
+
 When a fix recurs or a simpler approach competes with the current one, [compare the original checks, actual use and costs](references/improvement-review.md). The optional `scripts/review_change.py` reads local evidence. Reconsider a failed lesson at its source.
 
 Use the two levels as a controlled improvement loop, not a one-way template hierarchy:

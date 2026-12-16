@@ -1,5 +1,20 @@
 # Release notes
 
+## v2.0.0 · 变更影响与同类输入验证
+
+同一项修改可以先核上下游，再核实际结果。换顺序或增加说明字段时，原来能处理的对象应当保留。改变期次或加入未知类型时，先判断哪些结果仍然有效，哪些动作需要等待。
+
+- `review_impact.py` 比较新旧组件登记，列出直接改动、移除项、上游、下游和未解析依赖。
+- `review_variations.py --demo` 运行六组离线样本。`run_cases` 可复用项目已有的纯函数。单个观察失败时保留其他样本的结果。
+- `review_change.py` 可按原要求核对变化样本。已确认的退化优先于成本下降。探索性差异单列复核。
+- 经验记录校验支持多种标题写法，识别空段、重复编号和旧记录缺口。
+
+**升级**　沿用 v1.5 的项目文件与对照命令。先解压到空目录，运行 `python -B verify_distribution.py`，再运行 `python -B -m unittest discover -s project-reasoning-loop/scripts`。备份原安装后，仅替换内层 Skill 目录。无需安装守护进程。项目的实时监听、业务适配和实际交付验收仍由使用方负责。
+
+### English
+
+Version 2.0.0 adds old/new registry impact analysis, a callable offline variation runner and optional variation evidence in the existing comparison command. Validation now separates incomplete legacy records. Existing v1.5 projects need no data migration. The ZIP includes local verification and synthetic examples. Platform integrations, background watchers and live business operations remain outside this distribution.
+
 ## v1.5.0 · 项目修复与复用验证
 
 原项目可继续使用现有记录。新增可选只读对照工具，区分同版缺项、冲突、修复、退化和方法漏用。跨主机返回按原回合核验，角色交替确认唯一写入权。新项目模板提示保留恢复点和失效条件。发行包附独立自检和合成交接示例。

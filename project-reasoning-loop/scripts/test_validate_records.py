@@ -1,0 +1,82 @@
+"""Offline record-boundary regressions. No project or live state required."""
+import contextlib
+import io
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import validate_records as vr
+
+
+def example():
+    fields = {"Status": "approved", "Date": "2026-01-01", "Tags": "test",
+              "Origin-Projects": "one, two", "Origin-Lessons": "LES-20260101-001"}
+    parts = ["## GRC-20260101-001: example"]
+    parts.extend(f"**{k}:** {v}" for k, v in fields.items())
+    parts.extend(f"### {s}\ncontent" for s in sorted(vr.REQUIRED["GRC"]["sections"]))
+    return "\n".join(parts) + "\n"
+
+
+class RecordBoundaries(unittest.TestCase):
+    def check(self, contents):
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["check"]), \
+                patch.object(Path, "exists", lambda p: p.name != "PROJECT_LOOP.md"), \
+                patch.object(Path, "read_text", lambda p, **kw: contents if p.name.startswith("GLOBAL") else ""), \
+                contextlib.redirect_stdout(output):
+            code = vr.main()
+        return code, output.getvalue()
+
+    def test_header_variants(self):
+        for separator in [": ", "：", " — ", " - ", " "]:
+            with self.subTest(separator=separator):
+                code, out = self.check(example().replace(": example", separator+"example"))
+                self.assertEqual(code, 0)
+                self.assertIn("1 structured record", out)
+
+    def test_empty_or_missing(self):
+        for key, text in [("empty section", "### Evidence\n  \n"),
+                          ("missing section", "")]:
+            code, out = self.check(example().replace("### Evidence\ncontent\n", text))
+            self.assertEqual(code, 1)
+            self.assertIn(key+" Evidence", out)
+        code, out = self.check(example().replace("**Status:** approved", "**Status:** "))
+        self.assertEqual(code, 1)
+        self.assertIn("empty field Status", out)
+
+    def test_no_leak(self):
+        first = example().replace("### Evidence\ncontent\n", "")
+        for heading in ["GRC-20260102-001 — other", "GRC-20260102-002：旧例",
+                        "LES-20260102-CUSTOM: task"]:
+            code, out = self.check(first + "## " + heading + "\n### Evidence\nother\n")
+            self.assertEqual(code, 1)
+            self.assertIn("001: missing section Evidence", out)
+
+    def test_unvalidated_not_counted(self):
+        legacy = "## GRC-20260102-001 — other\nsummary\n"
+        code, out = self.check(example()+legacy)
+        self.assertEqual(code, 0)
+        self.assertIn("1 unvalidated legacy", out)
+        self.assertNotIn("Validation passed", out)
+        self.assertEqual(self.check(legacy)[0], 1)
+
+    def test_fenced_example_cannot_supply_fields(self):
+        for delimiter in ["```", "~~~~"]:
+            block = delimiter + "markdown\n## GRC-20260102-002: sample\n### Evidence\n**Origin-Projects:** one, two\n" + delimiter
+            for text in [example().replace("### Evidence\ncontent", ""),
+                         example().replace("one, two", "one")]:
+                self.assertEqual(self.check(text + block)[0], 1)
+            self.assertIn("1 structured record", self.check(example()+block)[1])
+            only_field = block.replace("## GRC-20260102-002: sample\n", "")
+            self.assertEqual(self.check(example().replace("one, two", "one")+only_field)[0], 1)
+            self.assertEqual(self.check(example().replace("### Evidence\ncontent", "")+only_field)[0], 1)
+
+    def test_preserve_promotion_and_id_checks(self):
+        for text in [example(), example().replace(": example", " — legacy")]:
+            self.assertEqual(self.check(text.replace("one, two", "one"))[0], 1)
+            self.assertEqual(self.check(example()+text)[0], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,8 +8,13 @@ import re
 from pathlib import Path
 
 
-HEADING_RE = re.compile(r"^## ((?:LES|GRC)-\d{8}-\d{3}):\s+(.+)$", re.MULTILINE)
-FIELD_RE = re.compile(r"^\*\*([^*]+):\*\*\s*(.*)$", re.MULTILINE)
+HEADING_RE = re.compile(
+    r"^##[ \t]+((?:LES|GRC)-\d{8}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?=[ \t:：—–-]|$)(.*)$",
+    re.MULTILINE,
+)
+STANDARD_RE = re.compile(r"^## ((?:LES|GRC)-\d{8}-\d{3}):", re.MULTILINE)
+FIELD_RE = re.compile(r"^\*\*([^*\r\n]+):\*\*[ \t]*(.*)$", re.MULTILINE)
+SECTION_RE = re.compile(r"^###[ \t]+(.+)$", re.MULTILINE)
 
 REQUIRED = {
     "LES": {
@@ -61,34 +66,63 @@ TASK_LANE_MARKERS = {
 }
 
 
+def record_text(text: str) -> str:
+    """Fenced examples are content, never record headings or authority fields."""
+    lines = []
+    marker = ""
+    for line in text.splitlines():
+        if marker:
+            closing = line.lstrip(" ").rstrip()
+            if len(line) - len(line.lstrip(" ")) <= 3 and closing.startswith(marker) and not closing.strip(marker[0]):
+                marker = ""
+            elif line.strip():
+                lines.append("    " + line)
+            continue
+        opening = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if opening:
+            marker = opening.group(1)
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def split_entries(text: str) -> list[tuple[str, str, str]]:
     matches = list(HEADING_RE.finditer(text))
     entries: list[tuple[str, str, str]] = []
     for index, match in enumerate(matches):
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        entries.append((match.group(1), match.group(2), text[match.end() : end]))
+        title = match.group(2).lstrip(" \t:：—–-").strip()
+        entries.append((match.group(1), title, text[match.end() : end]))
     return entries
 
 
-def validate_entry(entry_id: str, title: str, body: str) -> list[str]:
+def validate_entry(entry_id: str, title: str, body: str, *, legacy_gaps: list[str] | None = None) -> list[str]:
     kind = entry_id[:3]
     spec = REQUIRED[kind]
     fields = {key.strip(): value.strip() for key, value in FIELD_RE.findall(body)}
-    sections = {
-        match.strip()
-        for match in re.findall(r"^###\s+(.+?)\s*$", body, flags=re.MULTILINE)
-    }
+    sections = {}
+    headings = list(SECTION_RE.finditer(body))
+    for index, heading in enumerate(headings):
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(body)
+        sections[heading.group(1).strip()] = body[heading.end():end].strip()
     errors: list[str] = []
 
+    # A non-standard heading still has a boundary. Report missing schema
+    # separately for old notes; explicit empty values and failed promotion
+    # checks remain errors, independent of heading style.
+    missing = errors if legacy_gaps is None else legacy_gaps
     if not title.strip():
-        errors.append(f"{entry_id}: title is empty")
+        missing.append(f"{entry_id}: title is empty")
     for field in sorted(spec["fields"] - fields.keys()):
-        errors.append(f"{entry_id}: missing field {field}")
+        missing.append(f"{entry_id}: missing field {field}")
     for field in sorted(spec["fields"] & fields.keys()):
         if not fields[field]:
             errors.append(f"{entry_id}: empty field {field}")
-    for section in sorted(spec["sections"] - sections):
-        errors.append(f"{entry_id}: missing section {section}")
+    for section in sorted(spec["sections"] - sections.keys()):
+        missing.append(f"{entry_id}: missing section {section}")
+    for section in sorted(spec["sections"] & sections.keys()):
+        if not sections[section]:
+            errors.append(f"{entry_id}: empty section {section}")
 
     if kind == "GRC" and fields.get("Status") in {"eligible", "approved"}:
         projects = [
@@ -153,6 +187,7 @@ def main() -> int:
     files = [base / "LESSONS.md", base / "GLOBAL_CANDIDATES.md"]
     errors: list[str] = []
     record_count = 0
+    partial: list[str] = []
 
     project_loop_path = base / "PROJECT_LOOP.md"
     if project_loop_path.exists():
@@ -164,23 +199,40 @@ def main() -> int:
         if not path.exists():
             errors.append(f"missing file: {path}")
             continue
-        text = path.read_text(encoding="utf-8")
-        entries = split_entries(text)
-        record_count += len(entries)
+        text = record_text(path.read_text(encoding="utf-8-sig"))
+        # A legacy heading still ends the previous record. Don't let missing
+        # metadata in older project notes masquerade as a full validation.
+        standard = set(STANDARD_RE.findall(text))
+        legacy: list[str] = []
         seen: set[str] = set()
-        for entry_id, title, body in entries:
+        for entry_id, title, body in split_entries(text):
             if entry_id in seen:
                 errors.append(f"{path.name}: duplicate id {entry_id}")
             seen.add(entry_id)
-            errors.extend(validate_entry(entry_id, title, body))
+            gaps = [] if entry_id not in standard else None
+            errors.extend(validate_entry(entry_id, title, body, legacy_gaps=gaps))
+            if gaps:
+                legacy.append(entry_id)
+            else:
+                record_count += 1
+        if legacy:
+            preview = ", ".join(legacy[:3]) + (", ..." if len(legacy) > 3 else "")
+            partial.append(f"{path.name}: {len(legacy)} unvalidated legacy record(s): {preview}")
 
+    for notice in partial:
+        print(f"Partial coverage: {notice}")
     if errors:
         print(f"Validation failed with {len(errors)} issue(s):")
         for error in errors:
             print(f"- {error}")
         return 1
 
-    print(f"Validation passed: {record_count} structured record(s)")
+    if partial:
+        print(f"Validated only {record_count} structured record(s); coverage incomplete.")
+        if not record_count:
+            return 1
+    else:
+        print(f"Validation passed: {record_count} structured record(s)")
     return 0
 
 

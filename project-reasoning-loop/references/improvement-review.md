@@ -16,6 +16,60 @@
 
 同口径、越低越好的数值可用 `metrics` 的 `interventions`、`recurrences`、`steps`、`resources` 或重复指定 `--measure steps=/calls` 等。没有记录就留空。多份回执不累加成本。示例只证明修好一项，保护一项，步骤从四变二，结论为 `partial`。输出 `reject` 表示验收失败，`tradeoff` 表示有代价，`prefer_candidate` 仍需独立验证。退出码 0 表示得出判断，绝不自动结案、授予权限或推广。输入不可比或无效时退出 2。
 
+<a id="impact"></a>
+## 先定位影响范围
+
+有组件清单时，用 `python -B scripts/review_impact.py before.json after.json --changed core`。两份文件沿用 [COMPONENTS.json](component-registry.md) 的 `components` 数组。程序对照每项的 `id`、`dependencies` 和其余登记内容。仅源码改变时用 `--changed` 指明组件，可重复指定。已删除的组件仍查旧调用方，循环引用只走一次。输出的 `missing_after` 是当前未解析的依赖。
+
+登记关系只能提示检查范围。动态调用、实际装载版本和业务结果要从项目入口核实。缺少登记时直接沿受影响的调用方复验，无需先补整套清单。
+
+<a id="variations"></a>
+## 验证同类变化
+
+从一个已经成立的结果出发，挑最可能出错的假设。改变顺序、名称或附加字段时，核原有结果能否保留。改变身份、期限或前置条件时，核原本允许的动作能否正确停下。未识别的对象先留原因和恢复条件。独立结果可以保留。若整批必须一起成立，任何影响共同前提的缺口都要留待核实。
+
+### 从现有入口运行
+
+在 Skill 目录执行 `python -B scripts/review_variations.py --demo`。项目已有离线提取函数时，也可从 `scripts` 目录使用下面的方式。只向可信、可重复的本地函数传入合成输入。不要为了比较重做已有外部操作。
+
+~~~python
+from review_variations import run_cases
+
+def ready(items):
+    return sorted(r["id"] for r in items if r.get("current") is True)
+
+a = {"id": "A", "current": True}
+b = {"id": "B", "current": True}
+cases = {
+    "original": {"input": [a, b], "expected": ["A", "B"]},
+    "reordered": {"input": [b, a], "expected": ["A", "B"]},
+    "expired": {"input": [a, dict(b, current=False)], "expected": ["A"]},
+}
+assert run_cases(cases, ready)["status"] == "pass"
+~~~
+
+### 从修前修后回执运行
+
+沿用 `review_change.py`。在 `task.variations` 中预先写每一项的预期观察值。`before.variations` 和 `after.variations` 记录实际观察值。数字、布尔值和字符串分开核对。对象忽略键顺序，列表保留顺序。用 `null` 或缺项表示未验证。只有事先明确的探索项才用 `explore: true`，不得把必须保留的条件降成探索项。
+
+~~~json
+{
+  "task": {
+    "basis": {"object":"batch","revision":"R1","gate":"test-set-1"},
+    "requirements":{"preserve":"/kept"},
+    "variations":{"order":{"expected":["A","B"]},"expired":{"expected":["A"]}}
+  },
+  "before":{"basis":{"object":"batch","revision":"R1","gate":"test-set-1"},"kept":true,"variations":{"order":["B"],"expired":["A"]}},
+  "after":{"basis":{"object":"batch","revision":"R1","gate":"test-set-1"},"kept":true,"used":true,"variations":{"order":["A","B"],"expired":["A"]}}
+}
+~~~
+
+示例中 `order` 恢复，`expired` 保持。两项观察值都符合预期。没有成本记录，不能断言节省了资源。`failed` 指实际结果不符合保护要求，`review` 指探索结果需项目判断，`conflict` 和 `unverified` 分别表示回执冲突及证据不足。只有旧失败有新通过证据时才计入 `recovered`。脚本退出码 0 表示成功生成报告，调用方仍应查看报告中的结论。
+
+### 后续迭代
+
+保存原例、最能暴露错误的一种变化、适用范围及证据位置。回到原项目测试或现有自动流程复用。记录已经独立验证的结果和待恢复的部分，改变输入版本时重核必要项。复盘重点是下一份同类任务能否沿用现有接口，遇到相同问题时优先修实际入口。
+
 ## 后台工作与定期复盘
 
 已送达、能正式回报且能保留返回点时，先办其余工作。结果、故障或需判断的取舍到达后，从原步骤接回。无回执先核目标、进度及在途动作。普通工具取结果、必要授权和新增范围不计作空等或催办。没有可靠回报路径，就明确说明未完项和恢复条件。

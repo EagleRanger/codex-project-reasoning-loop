@@ -117,6 +117,13 @@ def compare(data, measures=None):
         return rows,votes
     before,old=gather("before")
     after,new=gather("after")
+    variations = None
+    if "variations" in task:
+        if __package__:
+            from .review_variations import review
+        else:
+            from review_variations import review
+        variations = review(task["variations"], after, before)
     use={_verdict(row,"/used",True,False) for row in after}
     invoked="observed" if use=={"passed"} else "missed" if use=={"failed"} else "unknown"
     mapping={("passed","passed"):"retained",("failed","passed"):"recovered",
@@ -125,10 +132,27 @@ def compare(data, measures=None):
     # Costs in fragments might overlap. Never sum them or choose the cheapest fragment.
     if len(before)!=1 or len(after)!=1:
         before,after=[{}],[{}]
-    result=assess_alternative(before[0],after[0],delta.values(),measures,invoked)
+    quality = list(delta.values())
+    if variations:
+        state = {"pass":"passed", "failed":"failed"}
+        for name, case in task["variations"].items():
+            if not case.get("explore"):
+                pair = (state.get(variations["before"][name]), state.get(variations["cases"][name]))
+                quality.append(mapping.get(pair, "unknown"))
+    result=assess_alternative(before[0],after[0],quality,measures,invoked)
     if "failed" in new.values():
         result.update(verdict="reject",next="核实际入口。" if invoked=="missed" else "按原要求修失败项，再复验保护项。")
+    if variations:
+        if variations["status"] == "failed":
+            result.update(verdict="reject", quality_improved=False,
+                          next="修复失败的变化样本，保留已通过的独立结果。")
+        elif variations["status"] in ("conflict", "unverified") and result["verdict"] != "reject":
+            result.update(verdict="unverified", quality_improved=False,
+                          next="先核缺失或互相矛盾的变化证据。")
+        elif variations["status"] == "review" and result["verdict"] == "prefer_candidate":
+            result.update(verdict="review", next="核对探索项的适用范围，再决定是否采用。")
     return {"checks":new,"changes":delta,"method":invoked,"comparison":result,
+            **({"variations": variations} if variations is not None else {}),
             "business_accepted":False,"authority_granted":False}
 
 

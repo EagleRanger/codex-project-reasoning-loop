@@ -2,15 +2,22 @@
 
 主线 [项目 Loop](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest) 和配套 [跨对话交接](codex-chat-handoff/SKILL.md) 单独安装。交接包请在[版本列表](https://github.com/EagleRanger/codex-project-reasoning-loop/releases)中选择 `handoff-` 标签下的 `codex-chat-handoff` 附件。两个版本线各自保留记录。
 
-**Codex Project Reasoning Loop · v1.5.0**
+**Codex Project Reasoning Loop · v2.0.0**
 
 总 Loop 管可复用方法，分项目 Loop 管本项目长期事实；每个具体项目再按需要划分“项目＋执行”两层。项目经验经过验证、去标识化和审查后返回总方法，形成双向改进循环；原生任务继续负责对话、实时状态与权限。
 
-## v1.5.0 更新
+## v2.0.0 更新
 
-- [对照新旧做法](project-reasoning-loop/references/improvement-review.md)。同版回执逐项核对，保留已通过的成果。质量不降再看干预、复发、步骤与资源。
-- [交接与恢复](project-reasoning-loop/references/task-lane-handoff.md#recover-a-cross-host-result)。分清收到消息、执行结束和业务验收。角色接替核原写入权、版本和首个实际结果。
-- [联动示例](project-reasoning-loop/references/loop-handoff-example.md)。共用仓库的交接工具独立安装，本包不依赖它。
+修改模块时，先找受影响的调用方，再换一种输入检验原能力。已通过的部分保留，证据不足的部分单独列出。
+
+- [检查变更影响](project-reasoning-loop/references/improvement-review.md#impact)。合并新旧组件关系，能找回删除或改名之前的调用方。
+- [运行变化测试](project-reasoning-loop/references/improvement-review.md#variations)。用重排、附加字段、资料过期、未知类型和恢复等样例，检查同类变化是否被正确处理。
+- [比较修前修后](project-reasoning-loop/references/improvement-review.md)。区分已恢复、明确退化、需要判断、证据冲突和未验证。现有 v1.5 格式仍可用。
+- [校验经验记录](project-reasoning-loop/scripts/validate_records.py)。识别不同标题分隔符和旧记录边界，单列未覆盖内容，避免相邻记录互相补齐缺项。
+
+先在仓库或解压目录运行 `python -B project-reasoning-loop/scripts/review_variations.py --demo`。示例只处理合成数据。项目自己的流程调用 `run_cases` 或传入已有回执即可，不要求新增服务。
+
+**English** · Trace affected modules across two registry revisions, then test whether behavior survives a change in representation and responds correctly to a change in conditions. Try the six offline cases with `python -B project-reasoning-loop/scripts/review_variations.py --demo`. Existing evidence files remain usable.
 
 将内层 `project-reasoning-loop` 放入自己的 Skills 目录。现有项目继续用原记录。可选验证器需 Python 3.10 或更高版本。发行包在解压根目录运行 `python -B verify_distribution.py`，再进入内层目录运行 `python -B -m unittest discover -s scripts`。请先备份本机定制，在空目录验包。校验只核本地内容，不证明发布、实际提速或异机运行。详见[版本说明](RELEASE_NOTES.md)。
 
@@ -135,6 +142,10 @@ project-reasoning-loop/
   scripts/
     init_project.py
     review_change.py
+    review_impact.py
+    review_variations.py
+    test_variations.py
+    test_validate_records.py
     test_review_change.py
     validate_records.py
     validate_component_registry.py
