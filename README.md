@@ -1,50 +1,164 @@
-# Codex 长期项目管理与推理循环
+# Project Reasoning Loop
 
-主线 [项目 Loop](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest) 和配套 [跨对话交接](codex-chat-handoff/SKILL.md) 单独安装。交接包请在[版本列表](https://github.com/EagleRanger/codex-project-reasoning-loop/releases)中选择 `handoff-` 标签下的 `codex-chat-handoff` 附件。两个版本线各自保留记录。
+**让 Codex 自己查错、修复，把这次踩过的坑变成下次能跑的测试。**
 
-**Codex Project Reasoning Loop · v2.0.0**
+昨天修好的功能，今天一重构又坏了。换个对话，之前试过哪些办法、哪些功能不能动，还得再讲一遍。
 
-总 Loop 管可复用方法，分项目 Loop 管本项目长期事实；每个具体项目再按需要划分“项目＋执行”两层。项目经验经过验证、去标识化和审查后返回总方法，形成双向改进循环；原生任务继续负责对话、实时状态与权限。
+Project Reasoning Loop 是给长期项目用的 Codex Skill。它让 Codex 对照你的要求检查实际结果，发现偏差就追查原因，在授权范围内修复，再按你平时的用法重试。有效的改法、适用条件和失败样例都留在项目里，换个对话也能接着做。
 
-## v2.0.0 更新
+[下载 v2.0.0](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.0.0/project-reasoning-loop-v2.0.0.zip) · [快速上手](#start) · [更新记录](RELEASE_NOTES.md) · [English](#english)
 
-修改模块时，先找受影响的调用方，再换一种输入检验原能力。已通过的部分保留，证据不足的部分单独列出。
+## 修好这一次，下次怎么办？
 
-- [检查变更影响](project-reasoning-loop/references/improvement-review.md#impact)。合并新旧组件关系，能找回删除或改名之前的调用方。
-- [运行变化测试](project-reasoning-loop/references/improvement-review.md#variations)。用重排、附加字段、资料过期、未知类型和恢复等样例，检查同类变化是否被正确处理。
-- [比较修前修后](project-reasoning-loop/references/improvement-review.md)。区分已恢复、明确退化、需要判断、证据冲突和未验证。现有 v1.5 格式仍可用。
-- [校验经验记录](project-reasoning-loop/scripts/validate_records.py)。识别不同标题分隔符和旧记录边界，单列未覆盖内容，避免相邻记录互相补齐缺项。
+假设你让 Codex 写了一个整理资料的工具。先放 A 再放 B，两份都能找到。先放 B 再放 A，就漏了 A。
 
-先在仓库或解压目录运行 `python -B project-reasoning-loop/scripts/review_variations.py --demo`。示例只处理合成数据。项目自己的流程调用 `run_cases` 或传入已有回执即可，不要求新增服务。
+只测第一种顺序，程序每次都能通过。用这个 Skill 时，Codex 会先复现漏项，修正读取逻辑，再换几个条件检查。
 
-**English** · Trace affected modules across two registry revisions, then test whether behavior survives a change in representation and responds correctly to a change in conditions. Try the six offline cases with `python -B project-reasoning-loop/scripts/review_variations.py --demo`. Existing evidence files remain usable.
+| 怎么试 | 怎样才算改对了 |
+| --- | --- |
+| 按原顺序放入 A、B | 两份都能找到 |
+| 改成 B、A，或给 B 多加一栏备注 | 两份仍然都能找到 |
+| 让 B 过期，或换成暂时无法识别的类型 | 保留 A，单独列出 B 等待核对 |
+| 把 B 恢复成有效资料 | 两份都能继续处理 |
 
-将内层 `project-reasoning-loop` 放入自己的 Skills 目录。现有项目继续用原记录。可选验证器需 Python 3.10 或更高版本。发行包在解压根目录运行 `python -B verify_distribution.py`，再进入内层目录运行 `python -B -m unittest discover -s scripts`。请先备份本机定制，在空目录验包。校验只核本地内容，不证明发布、实际提速或异机运行。详见[版本说明](RELEASE_NOTES.md)。
+把 **“先放 B 再放 A”写成回归测试**，这次的教训就留在了项目里。下次重构再跑一遍，如果又漏了 A，测试就会报错。
 
-## 项目介绍 / Overview
+[查看修前修后的对照示例](project-reasoning-loop/references/improvement-review.md#variations)
 
-这是一个面向 Codex 长周期项目的公开 Skill。它把“跨项目通用推理方法”和“单个项目的可执行事实”分成两层，同时复用 Codex 原生项目、任务、审批和自动化状态，避免建立第二套重复任务系统。
+## v2.0.0 改进了什么
+
+- **动手前，先查会影响谁。** 对照修改前后的组件清单。即使某个模块已改名或删除，也能从旧记录找回依赖它的功能。[查看方法](project-reasoning-loop/references/improvement-review.md#impact)
+- **修完后，换个条件再试。** 在上面的例子里，换顺序不该漏项，资料过期却必须改变处理方式。[查看变化测试](project-reasoning-loop/scripts/review_variations.py)
+- **判断改法值不值得留。** 先看原问题有没有解决、旧功能有没有受损。在质量不变或更好的前提下，再看返工少了几次、你少介入几次、节省了多少步骤和资源。[查看对照工具](project-reasoning-loop/scripts/review_change.py)
+
+<a id="start"></a>
+## 快速上手
+
+1. 下载[项目管理安装包](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest)，解压到空目录。把里面的 `project-reasoning-loop` 文件夹放进 Codex 的 Skills 目录。升级前请备份旧版，保留原项目记录。
+2. 新开一个 Codex 对话，选中你的项目，发送下面这段话。
+
+```text
+用 $project-reasoning-loop 检查这个项目。
+先找出最近反复返工的一个问题，复现它，查清原因，再做最小修复。
+用原来失败的例子、已经通过的例子和一种新情况复测。
+告诉我还有什么没验证，把有效的改法和测试留在项目里。
+```
+
+也可以先试用自带的例子。在仓库或解压目录运行以下命令，需要 Python 3.10 及以上版本。
+
+```bash
+python -B project-reasoning-loop/scripts/review_variations.py --demo
+```
+
+看到 `"pass": 6`，表示原顺序、调换顺序、增加备注、资料过期、未知类型和恢复有效这六项检查全部通过。演示使用合成数据，不会改你的文件。要验证自己的项目，可以[接入已有测试或运行结果](project-reasoning-loop/references/improvement-review.md#variations)。
+
+<details>
+<summary>检查下载包与运行完整测试</summary>
+
+在发行包解压目录运行以下命令。第一条核对文件完整性，第二条运行自带测试。已有 v1.5 项目可继续使用原记录。
+
+```bash
+python -B verify_distribution.py
+python -B -m unittest discover -s project-reasoning-loop/scripts
+```
+
+</details>
+
+## 经验留在哪里？
+
+同一个项目的多个对话共用一份 `.project-reasoning/` 目录。新对话先看当前目标和进度，遇到相似问题再查当时的决定、测试结果和反例。
+
+| 想知道什么 | 看哪个文件 |
+| --- | --- |
+| 项目要做到什么程度，哪些功能必须保留 | [PROJECT_LOOP.md](project-reasoning-loop/references/project-loop-contract.md) |
+| 上次做到哪一步，还有什么没做完 | `STATE.md` |
+| 为什么改成现在这样 | `DECISIONS.md` |
+| 哪个办法有效，换什么条件会失效 | `LESSONS.md` |
+
+**改进会积累在项目的代码、测试和工作方法里。** 这个 Skill 不训练模型，不在后台自行启动任务，也不改变 Codex 的操作权限。
+
+如果需要在多个对话之间交接任务，可另装 [codex-chat-handoff](codex-chat-handoff/SKILL.md)。在[版本列表](https://github.com/EagleRanger/codex-project-reasoning-loop/releases)中选择 `handoff-` 开头的版本。[查看两者如何配合](project-reasoning-loop/references/loop-handoff-example.md)
+
+<a id="中文要点"></a>
+## 什么时候最有用
+
+- [日常开发与纠错](project-reasoning-loop/references/improvement-review.md)　小改动直接验结果。重构时顺着依赖查影响，优先保住原来做对的部分。
+- [中途改要求](project-reasoning-loop/references/task-lane-handoff.md)　先核实已经发生的操作，只重排受影响的步骤。回答完临时问题后接回未完成的任务。
+- [长对话接续](project-reasoning-loop/references/context-lifecycle.md)　把目标、未完项和恢复位置写清楚，再用精简记录试着接手一次。归档和删除另行确认。
+- [跨项目复用](project-reasoning-loop/references/promotion-policy.md)　先在原项目里验证。换个项目也成立，再去掉私有信息，交由维护者决定是否推广。
 
 <!-- project-support:start -->
 > 如果本项目对你或你的 AI 开发有帮助，下载使用或借鉴后，欢迎点个 [Star](https://github.com/EagleRanger/codex-project-reasoning-loop) 支持，也让更多有同类需求的人找到它。
 <!-- project-support:end -->
 
-A public Codex Skill for durable, evidence-driven iteration across long-running projects and multiple task chats.
+<a id="english"></a>
+## 项目介绍 / Overview
 
-## Why this exists
+<a id="why-this-exists"></a>
 
-Long-running agent projects usually fail in predictable ways:
+Project Reasoning Loop helps Codex catch mistakes, fix them and check that the fix holds when the inputs change. A useful fix leaves behind a test that would have caught the original bug. Future sessions can pick up the project's goals, decisions and verified examples without replaying every conversation.
 
-- a new task chat cannot tell which workflow is currently authoritative;
-- historical discussion is mistaken for current executable truth;
-- rejected approaches silently return after context loss;
-- one project's technical workaround is promoted into a global rule;
-- the same unchanged context is repeatedly sent through expensive model review;
-- task transcripts, project state, and approval state are duplicated across files.
+Try `python -B project-reasoning-loop/scripts/review_variations.py --demo` from the repository root. Six synthetic cases cover ordering, extra fields, stale data, unknown types and recovery. The [review guide](project-reasoning-loop/references/improvement-review.md) shows how to compare results from your own workflow. The Skill runs within existing permissions and does not train a model or install a background service.
 
-This Skill addresses those failures with a two-level reasoning architecture and an explicit boundary with native Codex state.
+## Installation
 
-Its defining separation is: **the global Loop manages only cross-project methods; each project-specific Loop performs the actual project iteration and extracts feedback candidates; native Codex manages live task state.**
+Download the project-reasoning-loop ZIP from the [main release](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest). Extract it into an empty directory. From the extracted root, run `python -B verify_distribution.py` and check that `verified` is true. Copy only the inner `project-reasoning-loop` folder into your Codex skills directory. Stop if the destination already exists.
+
+For an upgrade, test the new version in a separate directory. Preserve your project records. Move the old Skill outside the search path and keep a verified backup. To roll back, move the new copy aside and restore the previous directory. Start a new Codex task to refresh the Skill list.
+
+## Quick start
+
+Ask Codex to use the Skill:
+
+```text
+Use $project-reasoning-loop to establish a durable loop for this project.
+Keep native Codex task state authoritative and use Standard mode unless risk requires otherwise.
+```
+
+Or initialize the default project records directly:
+
+```powershell
+python project-reasoning-loop/scripts/init_project.py `
+  --root <project-root> `
+  --loop-id <stable-project-loop-id>
+```
+
+This creates missing files only:
+
+- `.project-reasoning/PROJECT_LOOP.md`
+- `.project-reasoning/STATE.md`
+- `.project-reasoning/DECISIONS.md`
+- `.project-reasoning/LESSONS.md`
+- `.project-reasoning/GLOBAL_CANDIDATES.md`
+
+Validate the records with:
+
+```powershell
+python project-reasoning-loop/scripts/validate_records.py `
+  --root <project-root> `
+  --require-project-loop
+```
+
+Projects that reuse independently accepted capabilities may also keep `.project-reasoning/COMPONENTS.json` and validate it before development or execution:
+
+```powershell
+python project-reasoning-loop/scripts/validate_component_registry.py `
+  --root <project-root>
+```
+
+Only `verified + frozen` components may enter a verified production recipe. A fingerprint mismatch, unavailable dependency, or validation-only component in a verified recipe blocks reuse.
+
+Long-running projects may also declare hot and retrieval-only context bundles and run a read-only audit:
+
+```powershell
+python project-reasoning-loop/scripts/audit_context_lifecycle.py `
+  --config <context-projects.json>
+```
+
+The audit checks structure, declared files, size triggers, and accidental raw-transcript material. It does not prove semantic recovery or authorize compaction, archive, or deletion. See [context lifecycle](project-reasoning-loop/references/context-lifecycle.md) for the two-pass compaction receipt and eight-question recovery gate.
+
+<details>
+<summary>项目结构与工作原理 / Architecture and core ideas</summary>
 
 ## Architecture
 
@@ -120,6 +234,11 @@ For very long-running projects with huge histories, resume from compact hot trut
 22. **Keep the active outcome through steering messages.** Questions, corrections, compatible additions, and local pauses do not automatically cancel the unfinished authorized task.
 23. **Prefer current applicable experience.** Retrieve by goal, object, failure class, scope, and invalidation; verify old source material through the latest correction before acting.
 
+</details>
+
+<details>
+<summary>文件目录 / Repository layout</summary>
+
 ## Repository layout
 
 ```text
@@ -153,62 +272,10 @@ project-reasoning-loop/
     audit_context_lifecycle.py
 ```
 
-## Installation
+</details>
 
-Download the project-reasoning-loop ZIP from the [main release](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest). Extract it into an empty directory. From the extracted root, run `python -B verify_distribution.py` and check that `verified` is true. Copy only the inner `project-reasoning-loop` folder into your Codex skills directory. Stop if the destination already exists.
-
-For an upgrade, test the new version in a separate directory. Preserve your project records. Move the old Skill outside the search path and keep a verified backup. To roll back, move the new copy aside and restore the previous directory. Start a new Codex task to refresh the Skill list.
-
-## Quick start
-
-Ask Codex to use the Skill:
-
-```text
-Use $project-reasoning-loop to establish a durable loop for this project.
-Keep native Codex task state authoritative and use Standard mode unless risk requires otherwise.
-```
-
-Or initialize the default project records directly:
-
-```powershell
-python project-reasoning-loop/scripts/init_project.py `
-  --root <project-root> `
-  --loop-id <stable-project-loop-id>
-```
-
-This creates missing files only:
-
-- `.project-reasoning/PROJECT_LOOP.md`
-- `.project-reasoning/STATE.md`
-- `.project-reasoning/DECISIONS.md`
-- `.project-reasoning/LESSONS.md`
-- `.project-reasoning/GLOBAL_CANDIDATES.md`
-
-Validate the records with:
-
-```powershell
-python project-reasoning-loop/scripts/validate_records.py `
-  --root <project-root> `
-  --require-project-loop
-```
-
-Projects that reuse independently accepted capabilities may also keep `.project-reasoning/COMPONENTS.json` and validate it before development or execution:
-
-```powershell
-python project-reasoning-loop/scripts/validate_component_registry.py `
-  --root <project-root>
-```
-
-Only `verified + frozen` components may enter a verified production recipe. A fingerprint mismatch, unavailable dependency, or validation-only component in a verified recipe blocks reuse.
-
-Long-running projects may also declare hot and retrieval-only context bundles and run a read-only audit:
-
-```powershell
-python project-reasoning-loop/scripts/audit_context_lifecycle.py `
-  --config <context-projects.json>
-```
-
-The audit checks structure, declared files, size triggers, and accidental raw-transcript material. It does not prove semantic recovery or authorize compaction, archive, or deletion. See `references/context-lifecycle.md` for the two-pass compaction receipt and eight-question recovery gate.
+<details>
+<summary>项目示例与操作边界 / Example and safeguards</summary>
 
 ## Example project boundary
 
@@ -233,7 +300,7 @@ The audit checks structure, declared files, size triggers, and accidental raw-tr
 - Current evidence, decisions, lessons, and recovery state.
 ```
 
-See `references/artifact-schema.md` for complete schemas.
+See [the project record schemas](project-reasoning-loop/references/artifact-schema.md).
 
 ## Governance modes
 
@@ -264,32 +331,7 @@ An unchanged review key with no open finding should not trigger another quality-
 - The full loop is intentionally skipped for trivial one-step tasks.
 - A stale or over-detailed project state can create more cost than it saves; keep `STATE.md` compact and retrieve lessons by relevance.
 
-## 中文要点
-
-- 一个真实项目只建立一个项目循环；开发、检查和定时执行只是不同任务通道。
-- `【项目】`负责研究、策略、隔离测试、根因分析和项目权威更新；`【执行】`负责按已批准版本完成具体运行、留证、清理和问题反馈。
-- 两个标签是任务职责而不是新项目；它们必须共享同一个下位 Loop，并通过精简交接包传递目标和证据。
-- Codex 原生任务负责对话、实时状态、审批和工具活动；项目循环不重复保存这些内容。
-- 总 Loop 只管理跨项目方法，不保存或推进任何具体项目的实际状态。
-- 下位项目 Loop 负责实际项目迭代优化、验证、恢复和反馈提炼，并保存长期目标、权威链、当前阶段、活动工作流、禁止路线与验收证据。
-- 总项目方法与具体项目不是单向下发：下位项目把经过验证、去标识化且具有独立适用性的经验作为候选返回，总 Loop 再审查是否升级通用方法。
-- 每个具体项目内部继续分为“项目+执行”两层：项目通道掌握策略和长期真值，执行通道只完成一次获批运行并回传事实与证据。
-- 这种双层分工专门面向长期运行、超大项目和超长上下文：项目端维持热层真值，执行端只接收本次所需的精简交接包，避免运行细节淹没战略上下文。
-- 目标、权威、活动工作流、权限、依赖或验收语义发生实质变化后，旧压缩回执与恢复证明自动失效，必须重新做语义恢复测试。
-- 结构正确、真实效果和用户验收是三种独立结论，任何一种通过都不能代替另外两种。
-- 已独立验收的能力应登记为稳定组件并冻结，通过配方组合复用；改变行为时建立新ID/版本并独立验收，禁止静默改写旧组件或为同一能力另造平行入口。
-- 开放式探索先在项目通道形成认知，再经过结晶门转成精简执行契约；执行端不重放整段历史，也不把旧答案当默认结论。
-- 拒绝性门禁必须位于第一笔持久写入或真实副作用之前；有证据的无动作与零变更负结果也是正式终态。
-- 同类大范围任务优先首轮统一基线、冻结通过项，次轮只修失败子集；局部缺陷不得自动触发全量重做。
-- 长期项目把上下文分为热、温、冷三层：热层只保留恢复真值，温层按目标和证据指针补读，冷层保全原始对话、日志和旧状态但默认不加载。
-- 上下文压缩先召回后精炼，保存旧状态和哈希，并通过只给热层的八问恢复测试；文件存在和脚本通过不能代替语义恢复。
-- 归档与物理删除是不同动作。删除必须核对准确任务身份、入向依赖、冷备份和恢复演练，并取得针对准确对象的新授权。
-- 项目技术经验先留在项目内；只有经过因果验证和独立场景比较的推理方法，才可提交为跨项目候选。
-- 先做本地确定性验证，再把实质变化和未解决风险交给模型审查。
-- 任何公开发布、删除、部署或真实外部操作仍需当前明确授权。
-- 复杂问题先找决定新可能能否成立的主矛盾：保留已有有效部分，优先改写阻塞关系，再用正负反馈修正判断。
-- 插话、追问、批注和局部暂停不自动取消未完成目标；回答或吸收修正后，应从最近有效检查点继续。
-- 当前权威与最新纠正优先，旧经验按目标和失效条件召回；交接时核对原始相关片段直至最新修正。
+</details>
 
 ## Contributors and attribution
 
