@@ -95,7 +95,7 @@ def assess_alternative(a, b, changes, measures=None, invocation=None):
             "next":action,"auto_promote":False}
 
 
-def compare(data, measures=None):
+def compare(data, measures=None, *, allow_first=False):
     task=data["task"]
     basis=task["basis"]
     if not isinstance(basis,dict) or not basis:
@@ -115,7 +115,11 @@ def compare(data, measures=None):
             states={_verdict(row,at,True,False) for row in rows}-{"unknown"}
             votes[name]=("conflict" if len(states)>1 else next(iter(states),"unknown"))
         return rows,votes
-    before,old=gather("before")
+    if allow_first and "before" not in data:
+        # An initial run has observable checks but no history or measured savings.
+        before, old = [], dict.fromkeys(fields, "unknown")
+    else:
+        before,old=gather("before")
     after,new=gather("after")
     variations = None
     if "variations" in task:

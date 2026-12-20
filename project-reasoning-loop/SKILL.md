@@ -1,11 +1,13 @@
 ---
 name: project-reasoning-loop
-description: Maintain recoverable project continuity across tasks, corrections and long runs. Use for project recovery, bounded handoffs, workflow replacement, context compaction and evidence-based learning; skip full governance for one-step work.
+description: Use for long-running projects, new development, refactoring, handoffs, and recurring failures. Recover unfinished goals, compare existing methods before building, check real outcomes, and reuse verified lessons across tasks. Keep one-step work lightweight.
+metadata:
+  version: "2.1.1"
 ---
 
 # Project Reasoning Loop
 
-Build continuity from reviewable project artifacts while reusing native Codex project and task state. Keep the global Loop limited to cross-project methods. Let one named project-specific Loop per actual project entity perform the real iteration, optimization, validation, recovery, and feedback extraction. Keep project facts local, link to native task evidence instead of copying it, and return only evidence-backed reasoning candidates for global review.
+Start from the user's outcome and the current project goal. Use native task state for live work. The project diagnoses, repairs, verifies and reuses its own lessons. Shared guidance receives only reviewed cross-project methods. Link original evidence and leave business details in the project.
 
 ## Select the operating mode
 
@@ -40,9 +42,9 @@ Skip a dedicated project loop for one-step, low-risk work with no meaningful res
 
 For a change that could affect other modules, [trace the old and new dependencies](references/improvement-review.md#impact). Pick the smallest [variation](references/improvement-review.md#variations) that could expose a mistaken assumption. Check one property that should survive and one condition that should change the decision. Preserve independently verified results. Resume affected actions only when their prerequisites hold.
 
-For new development and major redesigns, check local work, official guidance and established implementations first. Explain the fit and the gap. Review provenance, licensing and dependencies before evaluating external code in isolation. Test the smallest real path. Separate borrowed design, observed invocation and verified outcomes.
+Before building or redesigning, compare local methods, official guidance and mature implementations. Briefly report what fits, what is missing and why you chose that route. Check provenance, licensing and dependencies before testing external code in isolation. Try the shortest real path first. Keep domain decisions independent and verify them on project data. On a stage change, reuse the current goal and record only the gap, evidence and next action missing from the original task.
 
-When existing receipts are available, [review them locally](references/improvement-review.md#cycle) with `scripts/review_cycle.py`. Compare simpler routes even after success. If checks miss a defect, correct the check, replay the old failure and verify an unaffected case. Resume the original goal after verification. Resolve local issues in their own projects. Periodically review independent signals for a common cause and counterexamples before changing shared guidance. Use `scripts/review_change.py` for a single comparison.
+Use [the local reviewer](references/improvement-review.md#cycle) when task data already exists. Run `python -B scripts/review_cycle.py --input receipt.json` from the Skill folder. It can start with a reuse choice, a single result or a pending state. Use existing project checks directly for unstructured work. Compare simpler routes after success. With no prior run, verify current outcomes and leave improvement unknown. If a checklist missed a defect, replay the original failure and an unaffected case under the corrected check. Resume the original goal. Periodically review independent cases for common causes and counterexamples before changing shared guidance.
 
 Use the two levels as a controlled improvement loop, not a one-way template hierarchy:
 

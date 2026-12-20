@@ -8,7 +8,7 @@ Project Reasoning Loop 是给长期项目用的 Codex Skill。它让 Codex 在�
 
 找到值得改的地方，Codex 就能在授权范围内试一种更好的做法，用同样的标准比较前后效果。**验证有效的改法写回项目，下次直接用，再从实际结果里找下一处改进。**
 
-[下载 v2.1.0](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.1.0/project-reasoning-loop-v2.1.0.zip) · [快速上手](#start) · [更新记录](RELEASE_NOTES.md) · [English](#english)
+[下载 v2.1.1](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.1.1/project-reasoning-loop-v2.1.1.zip) · [快速上手](#start) · [更新记录](RELEASE_NOTES.md) · [English](#english)
 
 ## 报告已经做对了，还能怎么改？
 
@@ -24,9 +24,9 @@ Project Reasoning Loop 是给长期项目用的 Codex Skill。它让 Codex 在�
 
 **自我提升的效果，要看下一次任务。** 换个对话、换一批数据，Codex 还能沿用更省事的流程，少让你重复提醒，才说明这次优化真正起了作用。
 
-## v2.1.0 怎么帮你判断改进是否有效
+## v2.1.1 怎么帮你判断改进是否有效
 
-新开发先看已有做法，告诉你能借用什么、哪里还缺。项目运行中，Codex 可以用[同一套回执](project-reasoning-loop/references/improvement-review.md#cycle)比较几条路线，试着删掉一步。清单全过却还有错，就拿旧错例反查验收。每个项目保留自己的修复记录，定期复盘只提炼有独立证据的共性。
+新开发先查已有做法，说明能用什么、差在哪、怎么选。第一次运行就能核验成果，有了可比记录再判断是否改进。项目运行中，Codex 可以用[同一套回执](project-reasoning-loop/references/improvement-review.md#cycle)比较几条路线，试着删掉一步。清单全过却还有错，就拿旧错例反查验收。每个项目保留自己的修复记录，定期复盘只提炼有独立证据的共性。
 
 - **找出多余的工作。** [对照改动前后的组件关系](project-reasoning-loop/references/improvement-review.md#impact)，查清哪些步骤依赖这次改动，哪些结果可以复用。
 - **试试换个条件还管不管用。** [运行变化测试](project-reasoning-loop/references/improvement-review.md#variations)，确认换个顺序仍能找全资料，遇到过期内容也能停下核对。
@@ -100,7 +100,7 @@ python -B -m unittest discover -s project-reasoning-loop/scripts
 
 Project Reasoning Loop helps Codex improve how it works, even when the result is already correct. It guides Codex to spot repeated work and unnecessary handoffs, try a simpler approach, and compare both versions against the same acceptance criteria. A change earns its place in the project when it holds up on another real task without compromising quality. The next session can build on that evidence.
 
-[The v2.1 review tool](project-reasoning-loop/references/improvement-review.md#cycle) compares alternatives on equal terms and checks whether an old defect actually fails a corrected test. It can flag a recurring pattern using small project summaries, with no need to pool private logs.
+[The v2.1.1 review tool](project-reasoning-loop/references/improvement-review.md#cycle) checks a first run without requiring history, compares alternatives on equal terms and verifies whether an old defect actually fails a corrected test. It can flag a recurring pattern using small project summaries, with no need to pool private logs.
 
 Try `python -B project-reasoning-loop/scripts/review_variations.py --demo` from the repository root. Six synthetic cases cover ordering, extra fields, stale data, unknown types and recovery. The [review guide](project-reasoning-loop/references/improvement-review.md) shows how to compare results from your own workflow. The Skill runs within existing permissions and does not train a model or install a background service.
 
@@ -254,6 +254,9 @@ project-reasoning-loop/
     native-codex-coordination.md
     project-loop-contract.md
     reasoning-execution-cycle.md
+    operating-cycle.md
+    production-lifecycle.md
+    record-lifecycle.md
     component-registry.md
     context-lifecycle.md
     promotion-policy.md

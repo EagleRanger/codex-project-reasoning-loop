@@ -19,7 +19,20 @@
 <a id="cycle"></a>
 ## 项目日常自检和跨项目复盘
 
-在 Skill 目录运行 `python -B scripts/review_cycle.py`，从标准输入读一份 JSON。沿用上面的 `task`、`before`、`after` 和变化测试。退出码 0 只表示生成了报告。工具只读本地证据，执行、审批和最终验收仍归原项目。
+在 Skill 目录运行 `python -B scripts/review_cycle.py --input receipt.json`，可直接读取已有 UTF-8 回执。省略 `--input` 时沿用标准输入。退出码 0 只表示生成了报告。脚本不联网、不改任务。执行、授权和最终验收仍归原项目。
+
+**还没动手。** 先查已有办法。输入 `{"task":{"reuse":{}}}` 会提示依次核对本地、官方和成熟项目。执行者先简报能用什么、差在哪、怎么选。已有 `source` 只代表查过，写明 `design` 才代表借用了设计。涉及外部代码时核实来源、许可和依赖，隔离验证。业务判断用自己的数据检验。
+
+**第一次运行。** 下面的回执可直接存为 `receipt.json`。当前结果符合原要求，且调用的实现与所选 `id` 一致。没有 `before`，变化仍为 `unknown`。只传 `{"state":"in_flight"}` 就能保留在途任务。
+
+~~~json
+{
+  "task":{"basis":{"revision":1},"requirements":{"读取":"/read","原件不变":"/preserved"},"reuse":{"source":"existing reader","design":"read only","id":"reader"}},
+  "after":{"basis":{"revision":1},"read":true,"preserved":true,"reuse_id":"reader","used":true}
+}
+~~~
+
+首次验证只用 `after`。同版对照再带 `before`。更换实际实现时核对 `reuse_id`，调用不符就回查入口。修复接回、试删指令和比较候选都要有原记录。当前成果失败先修实际问题，再比较提速方案。
 
 **做对后找改进。** 下例中原来五步，`after` 三步，`short` 两步却需要人多确认一次。程序建议用另一个独立样本试三步方案。`selected` 为空就保留原法。只比较已实际使用、原质量全部保留、四项成本齐全且没有新增代价的方案。并列或各有优劣时不强选。修复旧错与节省成本分开核。
 
@@ -33,7 +46,7 @@
 ~~~
 
 - `candidates` 加上 `after` 最多试四个完整结果。单条删减用 `without_rule` 指定原指令，各回执给出 `instructions` 全文和 `used:true`。同一 `basis` 中需有 `model`、`effort`、`input_sha256`。只允许指定行消失。回执由项目提供，脚本不执行其中内容。
-- 新开发时先查能否复用。可用 `task.reuse` 的 `source`、`design`、`id` 标明参考来源、借用的设计和选定实现。回执中的 `reuse_id` 与 `used` 区分参考过、实际使用和按原要求核过。保留本期目标，阶段交接只补原卡没有的差距、证据和下一步。
+- 保留本期目标，阶段交接只补原卡没有的差距、证据和下一步。
 - 在途、待回、暂停或已取消时，`state` 填 `in_flight`、`pending`、`paused` 或 `cancelled`，保留原项。`needs_owner:true` 只提示联系原负责人，不发送消息。
 
 **清单全过，成果仍错。** 给上例加 `"issue":true`，应返回 `repair_check`。修正检查后用同一判据重放旧件和新件。下例在 `--root` 指定的受信任测试目录核对 `sample.txt`，文件内容为三个字节 `abc`，无换行。原错例从失败变为通过，正常例保持通过，且回执与当前文件一致，才提示接回原任务。自己使用时替换为实际回执与文件指纹。指纹只能确认版本，内容正确性仍须由原测试验证。
@@ -51,7 +64,7 @@
 
 **定期复盘。** 从项目复验结果只取 `summary`，将这些对象放进 `{"summaries":[...]}` 传给同一命令。用项目代号，文件指纹也仅在已授权的范围内传递。不同项目、不同证据才提示查共因。上次的 `signals` 可作为 `previous` 传入，避免重复提示。`acceptance_gap` 表示验收漏错，`repair_entry` 表示漏调方法，`reopen_method` 表示调用后仍错，`lost_protection` 表示原有功能退化。来源和因果关系由项目核查，摘要不能证明不同团队独立验证过同一方法。
 
-**English.** Feed either example to `python -B scripts/review_cycle.py` on stdin. The first compares complete alternatives and suggests `after` for a fresh trial. For the second, add `--root .` in a trusted sample directory containing `sample.txt` with exactly the bytes `abc`. Change the file to see `recheck_version`. A verified recovery suggests resuming the original task. Only the optional `summary` belongs in an authorized periodic review. Send a `summaries` array and optionally the last `signals` map as `previous`. The output is advisory.
+**English.** Run `python -B scripts/review_cycle.py --input receipt.json` or pipe JSON on stdin. The first example checks a single run without inferring improvement. The second compares alternatives and suggests `after` for a fresh trial. For recovery, add `--root .` in a trusted sample directory containing `sample.txt` with exactly the bytes `abc`. Change the file to see `recheck_version`. A verified recovery suggests resuming the original task. Only the optional `summary` belongs in an authorized periodic review. Send a `summaries` array and optionally the last `signals` map as `previous`. The output is advisory.
 
 <a id="impact"></a>
 ## 先定位影响范围

@@ -21,6 +21,95 @@ def sample(**kw):
 
 
 class ReviewCycle(unittest.TestCase):
+    def test_start_without_making_up_a_previous_run(self):
+        reuse = {}
+        data = {"task": {"reuse": reuse}}
+        for field, value, expected in (("id", "reader", "compare_sources"),
+                                       ("source", "manual", "consulted"),
+                                       ("design", "stream", "design")):
+            reuse[field] = value
+            out = review(data)
+            self.assertEqual(out["action"], "prepare")
+            self.assertEqual(out["development_review"]["stage"], expected)
+            self.assertNotIn("summary", out)
+        self.assertEqual(review(data | {"needs_owner": True})["action"], "refer_owner")
+        self.assertEqual(review(data | {"issue": True})["action"], "verify_result")
+
+    def test_hold_needs_no_task_or_result(self):
+        for state in ("paused", "cancelled", "in_flight", "pending"):
+            out = review({"state": state})
+            self.assertEqual(out["action"], "hold")
+            self.assertNotIn("development_review", out)
+
+    def test_first_result_never_claims_a_delta(self):
+        data = sample()
+        del data["before"]
+        data["task"]["reuse"] = dict(source="manual", design="parser", id="reader")
+        data["after"]["reuse_id"] = "reader"
+        out = review(data)
+        self.assertEqual(out["development_review"]["stage"], "checks_passed")
+        self.assertEqual(out["baseline"], "absent")
+        self.assertEqual(set(out["changes"].values()), {"unknown"})
+        self.assertNotIn("comparison", out)
+        self.assertFalse(out["business_accepted"])
+        for request in (dict(repair={}), dict(candidates={"x": result()}), dict(without_rule="line")):
+            out = review(data | request)
+            self.assertEqual(out["action"], "verify_result")
+            self.assertNotIn("summary", out)
+            self.assertNotIn("trial", out)
+        self.assertEqual(review(data | {"issue": True})["action"], "repair_check")
+        data["after"]["correct"] = False
+        self.assertEqual(review(data)["action"], "repair")
+        data["after"]["basis"] = {"revision": 3}
+        with self.assertRaises(ValueError):
+            review(data)
+
+    def test_first_variation_cannot_count_as_recovered(self):
+        data = sample()
+        del data["before"]
+        data["task"]["variations"] = {"new": {"expected": "ok"}}
+        self.assertEqual(review(data)["action"], "verify_result")
+        data["after"]["variations"] = {"new": "ok"}
+        self.assertEqual(review(data)["variations"]["recovered"], [])
+        data["before"] = None
+        with self.assertRaises(ValueError):
+            review(data)
+
+    def test_wrong_method_cannot_claim_a_win(self):
+        data = sample(candidates={})
+        data["task"]["reuse"] = dict(source="manual", design="parser", id="reader")
+        data["after"]["reuse_id"] = "other"
+        out = review(data)
+        self.assertEqual(out["action"], "check_entry")
+        self.assertEqual(out["method"], "unknown")
+        self.assertNotIn("trial", out)
+        self.assertEqual(out["development_review"]["stage"], "design")
+
+    def test_alternatives_must_use_the_selected_implementation(self):
+        data = sample(candidates={"other": result(1, reuse_id="another"), "no_id": result(2)})
+        data["task"]["reuse"] = dict(id="reader", source="manual", design="parser")
+        data["after"]["reuse_id"] = "reader"
+        outcome = review(data)["trial"]
+        self.assertEqual(outcome["selected"], "after")
+        for candidate in ("other", "no_id"):
+            self.assertEqual(outcome["attempts"][candidate]["state"], "unverified")
+        data["after"].pop("reuse_id")
+        data["after"].pop("used")
+        self.assertEqual(review(data)["action"], "check_entry")
+
+    def test_input_file_roundtrip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "existing receipt.json"
+            file.write_text(json.dumps({"task": {"reuse": {}}}), encoding="utf-8-sig")
+            raw = file.read_bytes()
+            command = [sys.executable, "-B", str(Path(__file__).with_name("review_cycle.py")),
+                       "--input", str(file)]
+            output = subprocess.run(command, capture_output=True, check=True)
+            self.assertEqual(json.loads(output.stdout)["action"], "prepare")
+            self.assertEqual(file.read_bytes(), raw)
+            file.write_text('{"state":"paused","state":"pending"}', encoding="utf-8")
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 2)
+
     def test_cli(self):
         def call(data):
             p = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("review_cycle.py"))],

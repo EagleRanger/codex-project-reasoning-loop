@@ -1,5 +1,19 @@
 # Release notes
 
+## v2.1.1 · 第一次开发就能用
+
+新做一个模块，先查有哪些办法可以沿用，说明差距和选择。第一次交付就能核对实际调用和结果。等有了可比记录，再判断是否省工、是否解决了旧问题。
+
+- 在途、暂停和取消只需原状态，避免重复开工。
+- 有成果、没有历史时，按本次要求逐项核验。缺少旧例就保留未知，不把首次通过算成修复或提速。
+- 所选实现与回执不一致时，先查调用入口。可直接使用 `python -B scripts/review_cycle.py --input receipt.json`，原标准输入方式继续支持。
+
+升级前备份旧版。解压至空目录，运行 `python -B verify_distribution.py`。只替换内层 `project-reasoning-loop` 文件夹，保留项目记录。无需新建数据库或后台服务。
+
+### English
+
+Start with an existing design, one run or only an in-flight status. Check the actual implementation and current outcome without inventing a baseline. Recovery and savings still need comparable evidence. The optional `--input` flag accepts a UTF-8 JSON file. Existing stdin commands remain supported.
+
 ## v2.1.0 · 任务做对了，还能省哪一步？
 
 改一个标题，为什么还要把整份报告重算一遍？这次更新让项目能拿现成结果比较几种做法。少算两次却多让你确认三遍，原做法就值得保留。

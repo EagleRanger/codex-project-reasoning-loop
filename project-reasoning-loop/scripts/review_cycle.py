@@ -21,6 +21,12 @@ def named(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def implementation_matches(task, row):
+    choice = task.get("reuse")
+    return (not isinstance(choice, dict) or not named(choice.get("id"))
+            or row.get("reuse_id") == choice["id"])
+
+
 def check_ablation(a, b, rule):
     """A trial removing a rule must differ by exactly that line on comparable runs."""
     if a.get("used") is not True:
@@ -48,6 +54,10 @@ def trial(task, before, options, rule=None):
     for name, option in options.items():
         if not named(name) or not isinstance(option, dict):
             raise ValueError("Invalid alternative")
+        if not implementation_matches(task, option) or (
+                rule is not None and not implementation_matches(task, before)):
+            out["attempts"][name] = {"state": "unverified", "reason": "implementation_mismatch"}
+            continue
         try:
             report = compare(dict(task=task, before=before, after=option))
             if rule is not None:
@@ -101,35 +111,48 @@ def matches(root, pin):
 
 def daily(data, root=None):
     """Review one current result against the existing review_change contract."""
-    task = data["task"]
     state = data.get("state", "active")
     if state in HOLD:
         return {"action": "hold", "state": state}
     if state != "active":
         raise ValueError("Unknown task state")
-    result = compare(data)
     issue = data.get("issue", False)
     needs_owner = data.get("needs_owner", False)
     if type(issue) is not bool or type(needs_owner) is not bool:
         raise ValueError("Use boolean issue and needs_owner")
+    task = data["task"]
+    if "after" not in data and set(data) <= {"task", "project", "state", "needs_owner", "issue"}:
+        if needs_owner:
+            return {"action": "refer_owner"}
+        step = development_review(task, [], False)
+        if not step or issue:
+            return {"action": "verify_result"}
+        return {"action": "prepare", "development_review": step}
+    result = compare(data, allow_first=True)
     checks = set(result["checks"].values())
     variation = result.get("variations", {}).get("status", "pass")
     green = checks == {"passed"} and variation == "pass"
     regression = ("regressed" in result["changes"].values()
                   or bool(result.get("variations", {}).get("regressed")))
     out = {"checks": result["checks"], "changes": result["changes"], "method": result["method"]}
+    if "before" not in data:
+        out["baseline"] = "absent"
     if "variations" in result:
         out["variations"] = result["variations"]
     if "artifact" in data and not matches(root, data["artifact"]):
         return dict(out, action="recheck_version")
+    rows = data["after"] if isinstance(data["after"], list) else [data["after"]]
+    wrong_method = any(not implementation_matches(task, row) for row in rows)
+    if wrong_method:
+        out["method"] = "unknown"
     if issue or "failed" in checks or variation == "failed":
         if issue and green:
             signal = "acceptance_gap"
-        elif result["method"] == "missed":
+        elif wrong_method or result["method"] == "missed":
             signal = "repair_entry"
         elif regression:
             signal = "lost_protection"
-        elif result["method"] == "observed":
+        elif out["method"] == "observed":
             signal = "reopen_method"
         else:
             signal = None
@@ -139,6 +162,10 @@ def daily(data, root=None):
         return dict(out, action="verify_result")
     if needs_owner:
         return dict(out, action="refer_owner")
+    if "before" not in data and {"repair", "candidates", "without_rule"}.intersection(data):
+        return dict(out, action="verify_result")
+    if wrong_method:
+        return dict(out, action="check_entry")
     if "repair" in data:
         proof = data["repair"]
         signal = proof["signal"]
@@ -160,6 +187,8 @@ def daily(data, root=None):
         return out
     if result["method"] == "missed":
         return dict(out, action="check_entry")
+    if "before" not in data:
+        return dict(out, action="review_result")
     if "candidates" in data or "without_rule" in data:
         options = data.get("candidates", {})
         if not isinstance(options, dict) or "after" in options:
@@ -222,7 +251,7 @@ def review(data, root=None):
         result = weekly(data["summaries"], data.get("previous", {}))
     else:
         result = daily(data, root)
-        if result["action"] not in {"hold", "recheck_version", "refer_owner"}:
+        if "after" in data and result["action"] not in {"hold", "recheck_version", "refer_owner"}:
             rows = data["after"] if isinstance(data["after"], list) else [data["after"]]
             reuse = development_review(data["task"], rows, result["action"] in
                                        {"review_result", "resume_original", "test_locally", "retain"})
@@ -234,11 +263,13 @@ def review(data, root=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, help="Trusted base for an optional artifact check")
+    cli.add_argument("--input", type=Path, help="Read an existing UTF-8 JSON receipt instead of stdin")
     args = cli.parse_args()
     try:
-        payload = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"), object_pairs_hook=unique)
+        raw = args.input.read_bytes() if args.input else sys.stdin.buffer.read()
+        payload = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
         print(json.dumps(review(payload, args.root), ensure_ascii=True))
-    except (KeyError, TypeError, ValueError, IndexError, AttributeError, OverflowError) as exc:
+    except (OSError, KeyError, TypeError, ValueError, IndexError, AttributeError, OverflowError) as exc:
         print(json.dumps({"action": "unverified", "error": type(exc).__name__,
                           "auto_promote": False, "business_accepted": False, "authority_granted": False}))
         sys.exit(2)
