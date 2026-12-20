@@ -40,7 +40,9 @@ Skip a dedicated project loop for one-step, low-risk work with no meaningful res
 
 For a change that could affect other modules, [trace the old and new dependencies](references/improvement-review.md#impact). Pick the smallest [variation](references/improvement-review.md#variations) that could expose a mistaken assumption. Check one property that should survive and one condition that should change the decision. Preserve independently verified results. Resume affected actions only when their prerequisites hold.
 
-When a fix recurs or a simpler approach competes with the current one, [compare the original checks, actual use and costs](references/improvement-review.md). The optional `scripts/review_change.py` reads local evidence. Reconsider a failed lesson at its source.
+For new development and major redesigns, check local work, official guidance and established implementations first. Explain the fit and the gap. Review provenance, licensing and dependencies before evaluating external code in isolation. Test the smallest real path. Separate borrowed design, observed invocation and verified outcomes.
+
+When existing receipts are available, [review them locally](references/improvement-review.md#cycle) with `scripts/review_cycle.py`. Compare simpler routes even after success. If checks miss a defect, correct the check, replay the old failure and verify an unaffected case. Resume the original goal after verification. Resolve local issues in their own projects. Periodically review independent signals for a common cause and counterexamples before changing shared guidance. Use `scripts/review_change.py` for a single comparison.
 
 Use the two levels as a controlled improvement loop, not a one-way template hierarchy:
 

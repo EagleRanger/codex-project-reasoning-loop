@@ -1,5 +1,19 @@
 # Release notes
 
+## v2.1.0 · 任务做对了，还能省哪一步？
+
+改一个标题，为什么还要把整份报告重算一遍？这次更新让项目能拿现成结果比较几种做法。少算两次却多让你确认三遍，原做法就值得保留。
+
+- **主动找改进。** 新开发先查成熟做法。用同一批输入和验收标准比较最多四个候选，也能单独试删一条指令。优胜方案留给下一个独立样本复验。
+- **检查也会漏错。** 清单全过、成果仍错，先修检查。确认旧错能被抓住、修后通过、正常例没受影响，再接回原任务。
+- **经验留在项目。** 定期复盘只汇总必要线索。不同项目出现同类问题才提示核对共因，重复回执只算一次。相似现象仍需核实成因和反例。
+
+沿用 v2.0.0 的项目文件和命令。新增 `review_cycle.py` 读取本地回执。解压到空目录，运行 `python -B verify_distribution.py` 和 `python -B -m unittest discover -s project-reasoning-loop/scripts`。备份旧版后仅替换内层 Skill。这个工具不接管对话，不自动改全局规则，也不安装后台服务。
+
+### English
+
+Compare up to four alternatives against the same working baseline. Test whether one instruction can be removed. When a defect slips through a passing checklist, replay the failure and an unaffected control before returning to the original task. Periodic review surfaces shared patterns without copying case details or promoting rules automatically. Existing v2.0 commands still work. The new offline reviewer does not manage live sessions or schedules.
+
 ## v2.0.0 · 变更影响与同类输入验证
 
 同一项修改可以先核上下游，再核实际结果。换顺序或增加说明字段时，原来能处理的对象应当保留。改变期次或加入未知类型时，先判断哪些结果仍然有效，哪些动作需要等待。

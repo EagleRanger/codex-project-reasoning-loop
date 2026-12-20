@@ -16,6 +16,43 @@
 
 同口径、越低越好的数值可用 `metrics` 的 `interventions`、`recurrences`、`steps`、`resources` 或重复指定 `--measure steps=/calls` 等。没有记录就留空。多份回执不累加成本。示例只证明修好一项，保护一项，步骤从四变二，结论为 `partial`。输出 `reject` 表示验收失败，`tradeoff` 表示有代价，`prefer_candidate` 仍需独立验证。退出码 0 表示得出判断，绝不自动结案、授予权限或推广。输入不可比或无效时退出 2。
 
+<a id="cycle"></a>
+## 项目日常自检和跨项目复盘
+
+在 Skill 目录运行 `python -B scripts/review_cycle.py`，从标准输入读一份 JSON。沿用上面的 `task`、`before`、`after` 和变化测试。退出码 0 只表示生成了报告。工具只读本地证据，执行、审批和最终验收仍归原项目。
+
+**做对后找改进。** 下例中原来五步，`after` 三步，`short` 两步却需要人多确认一次。程序建议用另一个独立样本试三步方案。`selected` 为空就保留原法。只比较已实际使用、原质量全部保留、四项成本齐全且没有新增代价的方案。并列或各有优劣时不强选。修复旧错与节省成本分开核。
+
+~~~json
+{
+  "task":{"basis":{"revision":2},"requirements":["/correct","/kept"]},
+  "before":{"basis":{"revision":2},"correct":true,"kept":true,"used":true,"metrics":{"steps":5,"resources":8,"interventions":0,"recurrences":0}},
+  "after":{"basis":{"revision":2},"correct":true,"kept":true,"used":true,"metrics":{"steps":3,"resources":7,"interventions":0,"recurrences":0}},
+  "candidates":{"short":{"basis":{"revision":2},"correct":true,"kept":true,"used":true,"metrics":{"steps":2,"resources":6,"interventions":1,"recurrences":0}}}
+}
+~~~
+
+- `candidates` 加上 `after` 最多试四个完整结果。单条删减用 `without_rule` 指定原指令，各回执给出 `instructions` 全文和 `used:true`。同一 `basis` 中需有 `model`、`effort`、`input_sha256`。只允许指定行消失。回执由项目提供，脚本不执行其中内容。
+- 新开发时先查能否复用。可用 `task.reuse` 的 `source`、`design`、`id` 标明参考来源、借用的设计和选定实现。回执中的 `reuse_id` 与 `used` 区分参考过、实际使用和按原要求核过。保留本期目标，阶段交接只补原卡没有的差距、证据和下一步。
+- 在途、待回、暂停或已取消时，`state` 填 `in_flight`、`pending`、`paused` 或 `cancelled`，保留原项。`needs_owner:true` 只提示联系原负责人，不发送消息。
+
+**清单全过，成果仍错。** 给上例加 `"issue":true`，应返回 `repair_check`。修正检查后用同一判据重放旧件和新件。下例在 `--root` 指定的受信任测试目录核对 `sample.txt`，文件内容为三个字节 `abc`，无换行。原错例从失败变为通过，正常例保持通过，且回执与当前文件一致，才提示接回原任务。自己使用时替换为实际回执与文件指纹。指纹只能确认版本，内容正确性仍须由原测试验证。
+
+~~~json
+{
+  "project":"alpha",
+  "task":{"basis":{"revision":3},"requirements":{"missing":"/complete","normal":"/kept"}},
+  "before":{"basis":{"revision":3},"complete":false,"kept":true},
+  "after":{"basis":{"revision":3},"complete":true,"kept":true,"used":true,"artifact_sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"},
+  "repair":{"signal":"acceptance_gap","failed":"missing","control":"normal"},
+  "artifact":{"path":"sample.txt","sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
+}
+~~~
+
+**定期复盘。** 从项目复验结果只取 `summary`，将这些对象放进 `{"summaries":[...]}` 传给同一命令。用项目代号，文件指纹也仅在已授权的范围内传递。不同项目、不同证据才提示查共因。上次的 `signals` 可作为 `previous` 传入，避免重复提示。`acceptance_gap` 表示验收漏错，`repair_entry` 表示漏调方法，`reopen_method` 表示调用后仍错，`lost_protection` 表示原有功能退化。来源和因果关系由项目核查，摘要不能证明不同团队独立验证过同一方法。
+
+**English.** Feed either example to `python -B scripts/review_cycle.py` on stdin. The first compares complete alternatives and suggests `after` for a fresh trial. For the second, add `--root .` in a trusted sample directory containing `sample.txt` with exactly the bytes `abc`. Change the file to see `recheck_version`. A verified recovery suggests resuming the original task. Only the optional `summary` belongs in an authorized periodic review. Send a `summaries` array and optionally the last `signals` map as `previous`. The output is advisory.
+
 <a id="impact"></a>
 ## 先定位影响范围
 
