@@ -1,6 +1,10 @@
 # Project Reasoning Loop
 
-**用于长期项目管理的 Codex Skill。** 跨会话接续未完成的任务，按组件依赖定位受影响的功能，用验收结果和执行成本判断哪些流程改进值得保留。
+**Project Reasoning Loop 是面向长期项目的半自动化管理框架，以 Codex Skill 交付。** 各项目在执行中积累经验，总管理从中提炼可复用的方法，再用后续任务的实际成效推动工作流自我迭代。
+
+- **分项目 Loop** 跟踪目标、进度和决策，定位问题并验证修复，也从成功任务中找出冗余步骤。将有效做法、适用条件和反例留在项目内，供下次复用。
+- **总管理 Loop** 对照多个项目的成功与失败记录，区分个案和共性问题，改进共享工具与验收方法，让各项目能自主处理同类问题。
+- **全局复用** 通用方法经独立验证、用户批准后写入全局规则。后续任务检验实际效果，失效的规则及时修订或淘汰。
 
 [下载 v2.1.1](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.1.1/project-reasoning-loop-v2.1.1.zip) · [安装与验证](#start) · [Skill 定义](project-reasoning-loop/SKILL.md) · [更新记录](RELEASE_NOTES.md) · [English](#english)
 
@@ -74,9 +78,11 @@ python -B scripts/validate_records.py --root /path/to/project --require-project-
 
 ## English
 
-**Project Reasoning Loop** is a Codex Skill for long-running projects. It restores work from project records, traces dependencies across component changes and compares workflows against the same acceptance criteria.
+**Project Reasoning Loop** is a semi-automated framework for managing long-running projects, delivered as a Codex Skill. It turns verified project experience into reusable methods and tests those methods in subsequent work.
 
-A first run checks the current result against the supplied criteria. Measuring improvement requires a comparable baseline. The review tools track manual interventions, recurring failures, execution steps and resource use. Validate a candidate on an independent task before adopting it.
+- **Project loops** track goals, progress and decisions. They verify fixes, look for redundant work even in successful runs and record when a method applies.
+- **The global loop** compares outcomes, costs and counterexamples across projects to improve shared execution and acceptance methods. Each project retains responsibility for its own work.
+- **Global rules** require independent validation and user approval. Results from subsequent tasks inform decisions to retain, revise or retire each rule.
 
 <details>
 <summary>Installation and integration</summary>
