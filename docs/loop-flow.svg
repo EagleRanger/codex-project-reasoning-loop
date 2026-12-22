@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="474" viewBox="0 0 1000 474" role="img" aria-labelledby="title desc">
+<title id="title">Project Reasoning Loop · 运行逻辑</title>
+<desc id="desc">分项目执行任务、验收改进、总结经验，供下次复用。可推广的经验脱敏后交给总管理，跨项目对照并独立验证，经用户批准后更新全局规则。后续任务复验，效果不佳时修订或淘汰。</desc>
+<g font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="1000" height="474" rx="16" fill="#fff" stroke="none"/>
+<rect x="6" y="56" width="988" height="170" rx="16" fill="#EBF3FF" stroke="none"/>
+<g transform="translate(90 107)">
+<path d="M0 -16 21 -6 0 4 -21 -6Z M-21 2 0 12 21 2 M-21 10 0 20 21 10" fill="none" stroke="#1B59B7" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="90" y="161" fill="#1B59B7" font-size="22" font-weight="700" text-anchor="middle">分项目 Loop</text>
+<text x="90" y="191" fill="#344E68" font-size="19" font-weight="500" text-anchor="middle">日常执行</text>
+<rect x="6" y="296" width="988" height="170" rx="16" fill="#E3F6F2" stroke="none"/>
+<g transform="translate(90 347)">
+<path d="M0 -12V0 M-17 10V0H17V10 M0 0V10" fill="none" stroke="#06766C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-22" y="10" width="10" height="10" rx="2" fill="#06766C" stroke="none"/>
+<rect x="-5" y="10" width="10" height="10" rx="2" fill="#06766C" stroke="none"/>
+<rect x="12" y="10" width="10" height="10" rx="2" fill="#06766C" stroke="none"/>
+<rect x="-7" y="-20" width="14" height="14" rx="3" fill="#06766C" stroke="none"/>
+</g>
+<text x="90" y="401" fill="#06766C" font-size="22" font-weight="700" text-anchor="middle">总管理 Loop</text>
+<text x="90" y="431" fill="#344E68" font-size="19" font-weight="500" text-anchor="middle">跨项目复盘</text>
+<path d="M841 69 V36 Q841 24 829 24 H696 M440 24 H307 Q295 24 295 36 V61" fill="none" stroke="#1B59B7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path transform="translate(295 68) rotate(90) scale(1)" d="M-10 -6 L0 0 L-10 6Z" fill="#1B59B7"/>
+<text x="568" y="31" fill="#1B59B7" font-size="20" font-weight="650" text-anchor="middle">项目内复用已验方法</text>
+<g transform="translate(179 70)">
+<rect x="0" y="0" width="232" height="142" rx="11" fill="#fff" stroke="#B8D1F7"/>
+<rect x="18" y="18" width="36" height="32" rx="8" fill="#1B59B7" stroke="none"/>
+<text x="36" y="40" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">01</text>
+<text x="65" y="43" fill="#142D46" font-size="23" font-weight="700" text-anchor="start">执行任务</text>
+<text x="19" y="83" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">明确目标与验收标准</text>
+<text x="19" y="115" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">核对进度与可用方法</text>
+</g>
+<g transform="translate(452 70)">
+<rect x="0" y="0" width="232" height="142" rx="11" fill="#fff" stroke="#B8D1F7"/>
+<rect x="18" y="18" width="36" height="32" rx="8" fill="#1B59B7" stroke="none"/>
+<text x="36" y="40" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">02</text>
+<text x="65" y="43" fill="#142D46" font-size="23" font-weight="700" text-anchor="start">验收与改进</text>
+<text x="19" y="83" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">未达标时修复并复测</text>
+<text x="19" y="115" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">达标后检查冗余步骤</text>
+</g>
+<g transform="translate(725 70)">
+<rect x="0" y="0" width="232" height="142" rx="11" fill="#fff" stroke="#B8D1F7"/>
+<rect x="18" y="18" width="36" height="32" rx="8" fill="#1B59B7" stroke="none"/>
+<text x="36" y="40" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">03</text>
+<text x="65" y="43" fill="#142D46" font-size="23" font-weight="700" text-anchor="start">总结经验</text>
+<text x="19" y="83" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">记录做法与实际效果</text>
+<text x="19" y="115" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">标明适用条件和反例</text>
+</g>
+<g transform="translate(725 310)">
+<rect x="0" y="0" width="232" height="142" rx="11" fill="#fff" stroke="#A0D9D0"/>
+<rect x="18" y="18" width="36" height="32" rx="8" fill="#06766C" stroke="none"/>
+<text x="36" y="40" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">04</text>
+<text x="65" y="43" fill="#142D46" font-size="23" font-weight="700" text-anchor="start">提炼共性</text>
+<text x="19" y="83" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">对照各项目成败记录</text>
+<text x="19" y="115" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">找出共因，试改方法</text>
+</g>
+<g transform="translate(452 310)">
+<rect x="0" y="0" width="232" height="142" rx="11" fill="#fff" stroke="#A0D9D0"/>
+<rect x="18" y="18" width="36" height="32" rx="8" fill="#06766C" stroke="none"/>
+<text x="36" y="40" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">05</text>
+<text x="65" y="43" fill="#142D46" font-size="23" font-weight="700" text-anchor="start">独立验证</text>
+<text x="19" y="83" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">复测失败与成功案例</text>
+<text x="19" y="115" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">对比新旧方法的效果</text>
+</g>
+<g transform="translate(179 310)">
+<rect x="0" y="0" width="232" height="142" rx="11" fill="#fff" stroke="#A0D9D0"/>
+<rect x="18" y="18" width="36" height="32" rx="8" fill="#06766C" stroke="none"/>
+<text x="36" y="40" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">06</text>
+<text x="65" y="43" fill="#142D46" font-size="23" font-weight="700" text-anchor="start">更新全局规则</text>
+<text x="19" y="83" fill="#344E68" font-size="19" font-weight="400" text-anchor="start">质量不降且收益明确</text>
+<text x="19" y="115" fill="#06766C" font-size="19" font-weight="650" text-anchor="start">经用户批准后推广</text>
+</g>
+<path d="M415 141 h26" fill="none" stroke="#1B59B7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(449 141) rotate(0) scale(1.15)" d="M-10 -6 L0 0 L-10 6Z" fill="#1B59B7"/>
+<path d="M448 381 h-26" fill="none" stroke="#06766C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(414 381) rotate(180) scale(1.15)" d="M-10 -6 L0 0 L-10 6Z" fill="#06766C"/>
+<path d="M688 141 h26" fill="none" stroke="#1B59B7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(722 141) rotate(0) scale(1.15)" d="M-10 -6 L0 0 L-10 6Z" fill="#1B59B7"/>
+<path d="M721 381 h-26" fill="none" stroke="#06766C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(687 381) rotate(180) scale(1.15)" d="M-10 -6 L0 0 L-10 6Z" fill="#06766C"/>
+<path d="M295 306 V226" fill="none" stroke="#06766C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(295 215) rotate(-90) scale(1.3)" d="M-10 -6 L0 0 L-10 6Z" fill="#06766C"/>
+<text x="321" y="255" fill="#06766C" font-size="21" font-weight="700" text-anchor="start">后续任务复验</text>
+<text x="321" y="282" fill="#344E68" font-size="18" font-weight="400" text-anchor="start">无效则修订或淘汰</text>
+<path d="M841 216 V296" fill="none" stroke="#1B59B7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(841 307) rotate(90) scale(1.3)" d="M-10 -6 L0 0 L-10 6Z" fill="#1B59B7"/>
+<text x="815" y="255" fill="#1B59B7" font-size="21" font-weight="700" text-anchor="end">可推广的经验脱敏后上报</text>
+<text x="815" y="282" fill="#344E68" font-size="18" font-weight="400" text-anchor="end">个案留在原项目</text>
+</g>
+</svg>
