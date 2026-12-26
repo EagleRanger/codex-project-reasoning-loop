@@ -226,3 +226,123 @@ class ReviewCycle(unittest.TestCase):
         self.assertNotIn("omitted", json.dumps(out))
         self.assertFalse(out["auto_promote"])
         self.assertFalse(review(dict(summaries=[b, a], previous=out["signals"]))["shared_checks"])
+
+
+class FileEvidence(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.outputs = {"page.txt": self.put("page.txt", b"abc"), "note.txt": self.put("note.txt", b"xyz")}
+        self.entries = {"tool.py": self.put("tool.py", b"v2")}
+        self.files = dict(artifacts=self.outputs, entries=self.entries)
+        self.data = sample(after=result(3, **self.files))
+        self.data["task"].update(self.files)
+        self.repair = dict(project="alpha", before=result(correct=False),
+                           repair=dict(signal="acceptance_gap", failed="/correct", control="/existing"))
+
+    def put(self, name, content):
+        (self.root / name).write_bytes(content)
+        return hashlib.sha256(content).hexdigest()
+
+    def test_existing_result_names_do_not_enable_file_checks(self):
+        data = sample(after=result(artifacts=True, entries=True))
+        data["task"]["requirements"] = ["/artifacts", "/entries"]
+        self.assertEqual(review(data)["action"], "review_result")
+
+    def test_missing_entry_proof_cannot_report_invocation(self):
+        self.data["task"]["reuse"] = dict(id="reader", source="manual", design="parse")
+        self.data["after"]["reuse_id"] = "reader"
+        del self.data["after"]["entries"]
+        out = review(self.data, self.root)
+        self.assertEqual((out["method"], out["development_review"]["stage"]), ("unknown", "design"))
+
+    def test_old_receipt_against_new_single_output(self):
+        pin = dict(path="page.txt", sha256=self.outputs["page.txt"])
+        for row in (result(), result(artifact_sha256=pin["sha256"])):
+            self.assertEqual(review(sample(artifact=pin, after=row), self.root)["action"], "review_result")
+        for row in (result(artifact_sha256="f" * 64), [result(), result(artifact_sha256="f" * 64)]):
+            out = review(sample(artifact=pin, after=row), self.root)
+            self.assertEqual(out["action"], "recheck_version")
+            self.assertNotIn("comparison", out)
+
+    def test_non_exploratory_control_needs_an_old_observation(self):
+        data = self.data | self.repair
+        data["task"]["variations"] = {"guard": {"expected": 1}}
+        data["after"]["variations"] = {"guard": 1}
+        self.assertEqual(review(data, self.root)["action"], "verify_result")
+        data["before"] = [result(correct=False, variations={"guard": n}) for n in (1, 2)]
+        self.assertEqual(review(data, self.root)["action"], "verify_result")
+        data["before"] = data["before"][0]
+        self.assertEqual(review(data, self.root)["action"], "resume_original")
+
+    def test_multiple_outputs_and_entry_can_resume(self):
+        data = self.data | self.repair
+        out = review(data, self.root)
+        self.assertEqual(out["action"], "resume_original")
+        self.assertFalse(out["auto_promote"] or out["business_accepted"] or out["authority_granted"])
+        self.assertNotIn("page.txt", json.dumps(out["summary"]))
+        data["after"]["artifacts"] = dict(reversed(list(self.outputs.items())))
+        self.assertEqual(review(data, self.root)["summary"], out["summary"])
+        self.assertEqual(review(data | {"state": "paused"})["action"], "hold")
+        self.assertEqual(review(data | {"needs_owner": True}, self.root)["action"], "refer_owner")
+        data["after"]["basis"] = dict(revision=2, attempt=1)
+        with self.assertRaises(ValueError):
+            review(data, self.root)
+
+    def test_no_recovery_from_an_entry_alone(self):
+        data = self.data | self.repair
+        for group in ("task", "after"):
+            del data[group]["artifacts"]
+        self.assertEqual(review(data, self.root)["action"], "verify_result")
+
+    def test_changes_to_secondary_outputs_or_tools(self):
+        data = self.data | self.repair
+        for name in ("note.txt", "tool.py"):
+            original = (self.root / name).read_bytes()
+            for changed in (b"another version", b"", None):
+                if changed is None:
+                    (self.root / name).unlink()
+                else:
+                    self.put(name, changed)
+                out = review(data, self.root)
+                self.assertEqual(out["action"], "recheck_version")
+                self.assertNotIn("summary", out)
+            self.put(name, original)
+            self.assertEqual(review(data, self.root)["action"], "resume_original")
+
+    def test_partial_and_conflicting_receipts_do_not_pool(self):
+        self.data["task"]["reuse"] = dict(id="reader", source="manual", design="parse")
+        row = self.data["after"] | {"reuse_id": "reader"}
+        for bad, action in ((dict(artifacts={"page.txt": self.outputs["page.txt"]}), "verify_result"),
+                            (dict(entries={}), "verify_result"), (dict(used=False), "check_entry"),
+                            (dict(entries={"tool.py": "a"*64}), "recheck_version")):
+            for after in (row | bad, [row, row, row | bad]):
+                out = review(self.data | {"after": after}, self.root)
+                self.assertEqual(out["action"], action)
+                self.assertNotIn("summary", out)
+                self.assertNotEqual(out.get("development_review", {}).get("stage"), "checks_passed")
+
+    def test_stale_faster_alternative_is_excluded(self):
+        valid = result(2, **self.files)
+        options = {"stale": valid | {"entries": {"tool.py": "f" * 64}}, "partial": result(1)}
+        out = review(self.data | {"candidates": options}, self.root)
+        self.assertEqual(out["trial"]["selected"], "after")
+        for name in options:
+            self.assertEqual(out["trial"]["attempts"][name]["state"], "unverified")
+
+    def test_input_paths_are_scoped_and_unambiguous(self):
+        for pins in ({}, None, {"../page.txt": "f"*64}, {"page.txt": 4}, {"tool.py": "f"*64}):
+            task = self.data["task"] | {"entries": pins}
+            self.assertEqual(review(self.data | {"task": task}, self.root)["action"], "recheck_version")
+        self.assertEqual(review(self.data)["action"], "recheck_version")
+        with self.assertRaises(ValueError):
+            review(self.data | {"artifact": {"path": "page.txt", "sha256": self.outputs["page.txt"]}}, self.root)
+
+    def test_multi_file_cli_checks_actual_bytes(self):
+        args = [sys.executable, "-B", str(Path(__file__).with_name("review_cycle.py")), "--root", str(self.root)]
+        payload = json.dumps(self.data | self.repair).encode()
+        for expected in ("resume_original", "recheck_version"):
+            cmd = subprocess.run(args, input=payload, capture_output=True, check=True)
+            self.assertEqual(json.loads(cmd.stdout)["action"], expected)
+            self.put("tool.py", b"v3")

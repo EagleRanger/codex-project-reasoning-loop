@@ -22,6 +22,8 @@ def named(value):
 
 
 def implementation_matches(task, row):
+    if "entries" in task and row.get("entries") != task["entries"]:
+        return False
     choice = task.get("reuse")
     return (not isinstance(choice, dict) or not named(choice.get("id"))
             or row.get("reuse_id") == choice["id"])
@@ -43,7 +45,7 @@ def check_ablation(a, b, rule):
         raise ValueError("The runs differ by more than the requested instruction")
 
 
-def trial(task, before, options, rule=None):
+def trial(task, before, options, rule=None, artifact=None):
     """Each option must independently preserve quality. Never pool partial receipts."""
     out = {"selected": None, "attempts": {}, "state": "retain", "auto_promote": False}
     if not isinstance(options, dict) or not options or not isinstance(before, dict):
@@ -54,6 +56,10 @@ def trial(task, before, options, rule=None):
     for name, option in options.items():
         if not named(name) or not isinstance(option, dict):
             raise ValueError("Invalid alternative")
+        if receipt_gap(task, option, artifact) or (
+                rule is not None and receipt_gap(task, before, artifact)):
+            out["attempts"][name] = {"state": "unverified", "reason": "file_evidence"}
+            continue
         if not implementation_matches(task, option) or (
                 rule is not None and not implementation_matches(task, before)):
             out["attempts"][name] = {"state": "unverified", "reason": "implementation_mismatch"}
@@ -109,6 +115,53 @@ def matches(root, pin):
         return False
 
 
+def receipt_gap(task, row, artifact):
+    """Each current receipt must cover the same declared files, even in a trial."""
+    if artifact is not None and "artifact_sha256" in row and row["artifact_sha256"] != artifact["sha256"]:
+        return "recheck_version"
+    for group in ("artifacts", "entries"):
+        if group not in task:
+            continue
+        expected, seen = task[group], row.get(group)
+        if not isinstance(seen, dict) or seen.keys() != expected.keys():
+            return "verify_result"
+        if seen != expected:
+            return "recheck_version"
+    if "entries" in task and row.get("used") is not True:
+        return "check_entry"
+    return None
+
+
+def current_files(task, root):
+    """Read only task-declared paths, never file names taken from a result."""
+    for group in ("artifacts", "entries"):
+        if group not in task:
+            continue
+        pins = task[group]
+        if not isinstance(pins, dict) or not pins:
+            return False
+        seen = set()
+        for path, digest in pins.items():
+            if not matches(root, {"path": path, "sha256": digest}) or Path(path) in seen:
+                return False
+            seen.add(Path(path))
+    return True
+
+
+def recovery_digest(task, artifact, after):
+    """Summaries identify output content only. A renamed copy is the same evidence."""
+    if artifact is not None:
+        if after.get("artifact_sha256") == artifact["sha256"]:
+            return artifact["sha256"]
+        return None
+    hashes = sorted(set(task.get("artifacts", {}).values()))
+    if not hashes:
+        return None
+    if len(hashes) == 1:
+        return hashes[0]
+    return hashlib.sha256("".join(hashes).encode("ascii")).hexdigest()
+
+
 def daily(data, root=None):
     """Review one current result against the existing review_change contract."""
     state = data.get("state", "active")
@@ -139,12 +192,19 @@ def daily(data, root=None):
         out["baseline"] = "absent"
     if "variations" in result:
         out["variations"] = result["variations"]
-    if "artifact" in data and not matches(root, data["artifact"]):
+    artifact = data.get("artifact")
+    if "artifact" in data and "artifacts" in task:
+        raise ValueError("Choose one output contract")
+    if ("artifact" in data and not matches(root, artifact)) or not current_files(task, root):
         return dict(out, action="recheck_version")
     rows = data["after"] if isinstance(data["after"], list) else [data["after"]]
-    wrong_method = any(not implementation_matches(task, row) for row in rows)
+    gaps = {receipt_gap(task, row, artifact) for row in rows}
+    wrong_method = "check_entry" in gaps or any(not implementation_matches(task, row) for row in rows)
     if wrong_method:
         out["method"] = "unknown"
+    for action in ("recheck_version", "verify_result"):
+        if action in gaps:
+            return dict(out, action=action)
     if issue or "failed" in checks or variation == "failed":
         if issue and green:
             signal = "acceptance_gap"
@@ -173,9 +233,11 @@ def daily(data, root=None):
         # checks. A file digest alone says nothing about the quality of its contents.
         after = data["after"]
         changes = result["changes"]
-        if (signal not in SIGNALS or result["method"] != "observed"
-                or "artifact" not in data or not isinstance(after, dict)
-                or after.get("artifact_sha256") != data["artifact"]["sha256"]
+        digest = recovery_digest(task, artifact, after) if isinstance(after, dict) else None
+        old_cases = result.get("variations", {}).get("before", {})
+        if (signal not in SIGNALS or result["method"] != "observed" or not digest
+                or any(old_cases[name] not in {"pass", "failed"}
+                       for name, case in task.get("variations", {}).items() if not case.get("explore"))
                 or changes.get(proof.get("failed")) != "recovered"
                 or changes.get(proof.get("control")) != "retained"
                 or "unknown" in changes.values()):
@@ -183,7 +245,7 @@ def daily(data, root=None):
         out["action"] = "resume_original"
         if named(data.get("project")):
             out["summary"] = {"project": data["project"], "signal": signal,
-                              "evidence": data["artifact"]["sha256"]}
+                              "evidence": digest}
         return out
     if result["method"] == "missed":
         return dict(out, action="check_entry")
@@ -194,7 +256,7 @@ def daily(data, root=None):
         if not isinstance(options, dict) or "after" in options:
             raise ValueError("Use unique alternative names other than after")
         comparison = trial(task, data["before"], {"after": data["after"], **options},
-                           data.get("without_rule"))
+                           data.get("without_rule"), artifact)
         return dict(out, action=comparison["state"], trial=comparison)
     return dict(out, action="review_result", comparison=result["comparison"])
 
@@ -235,7 +297,7 @@ def development_review(task, rows, passed):
     else:
         stage, advice = "design", "用原入口跑最小真实路径，核对选定实现和实际结果。"
         if (present("id") and rows and isinstance(task.get("basis"), dict) and task["basis"]
-                and all(isinstance(r, dict) and r.get("reuse_id") == reuse["id"]
+                and all(isinstance(r, dict) and implementation_matches(task, r)
                         and r.get("used") is True and r.get("basis") == task["basis"] for r in rows)):
             if passed:
                 stage, advice = "checks_passed", "原要求已核，沿原任务复用，下一独立样本再看收益。"
@@ -262,7 +324,7 @@ def review(data, root=None):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--root", type=Path, help="Trusted base for an optional artifact check")
+    cli.add_argument("--root", type=Path, help="Trusted base for optional output and entry checks")
     cli.add_argument("--input", type=Path, help="Read an existing UTF-8 JSON receipt instead of stdin")
     args = cli.parse_args()
     try:

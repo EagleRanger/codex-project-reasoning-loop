@@ -2,7 +2,7 @@
 name: project-reasoning-loop
 description: Use for long-running projects, new development, refactoring, handoffs, and recurring failures. Recover unfinished goals, compare existing methods before building, check real outcomes, and reuse verified lessons across tasks. Keep one-step work lightweight.
 metadata:
-  version: "2.1.1"
+  version: "2.1.2"
 ---
 
 # Project Reasoning Loop
@@ -44,7 +44,7 @@ For a change that could affect other modules, [trace the old and new dependencie
 
 Before building or redesigning, compare local methods, official guidance and mature implementations. Briefly report what fits, what is missing and why you chose that route. Check provenance, licensing and dependencies before testing external code in isolation. Try the shortest real path first. Keep domain decisions independent and verify them on project data. On a stage change, reuse the current goal and record only the gap, evidence and next action missing from the original task.
 
-Use [the local reviewer](references/improvement-review.md#cycle) when task data already exists. Run `python -B scripts/review_cycle.py --input receipt.json` from the Skill folder. It can start with a reuse choice, a single result or a pending state. Use existing project checks directly for unstructured work. Compare simpler routes after success. With no prior run, verify current outcomes and leave improvement unknown. If a checklist missed a defect, replay the original failure and an unaffected case under the corrected check. Resume the original goal. Periodically review independent cases for common causes and counterexamples before changing shared guidance.
+Use [the local reviewer](references/improvement-review.md#cycle) when task data already exists. Run `python -B scripts/review_cycle.py --input receipt.json` from the Skill folder. It can start with a reuse choice, a single result or a pending state. When several files matter, [check the outputs and actual entry points](references/improvement-review.md#files) against the current run. Distinguish a reopened issue or changed stage in the comparison basis. Use existing project checks directly for unstructured work. Compare simpler routes after success. With no prior run, verify current outcomes and leave improvement unknown. If a checklist missed a defect, replay the original failure and an unaffected case under the corrected check. Resume the original goal. Periodically review independent cases for common causes and counterexamples before changing shared guidance.
 
 Use the two levels as a controlled improvement loop, not a one-way template hierarchy:
 

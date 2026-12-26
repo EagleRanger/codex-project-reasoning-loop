@@ -2,7 +2,7 @@
 
 **Project Reasoning Loop 是面向长期项目的半自动化管理框架，以 Codex Skill 交付。** 各项目在执行中积累经验，总管理从中提炼可复用的方法，再用后续任务的实际成效推动工作流自我迭代。
 
-[下载 v2.1.1](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.1.1/project-reasoning-loop-v2.1.1.zip) · [安装与验证](#start) · [Skill 定义](project-reasoning-loop/SKILL.md) · [更新记录](RELEASE_NOTES.md) · [English](#english)
+[下载 v2.1.2](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/download/v2.1.2/project-reasoning-loop-v2.1.2.zip) · [安装与验证](#start) · [Skill 定义](project-reasoning-loop/SKILL.md) · [更新记录](RELEASE_NOTES.md) · [English](#english)
 
 ## 运行逻辑
 
@@ -21,6 +21,10 @@
 </details>
 
 <a id="中文要点"></a>
+
+## 本次更新
+
+修复后，先确认实际调用的入口和交付文件都对应当前版本。多文件任务可按需标明要保留的结果。旧证据、漏项或错版会触发复核。首次交付沿用原检查，单文件无需增加清单。
 
 ## 核心能力
 

@@ -1,5 +1,17 @@
 # Release notes
 
+## v2.1.2 · 正文改了，附件和实际用的程序也对得上吗？
+
+已有文件清单时，给 `review_cycle.py` 加 `--root`，可逐份核对这次要交的文件和实际调用的程序。漏交附件会提示补验，程序换版会提示重新核对。比较提速方案时，缺少这批文件证据的候选不能胜出。
+
+单文件命令照旧可用。普通验收发现回执里的指纹与文件不符时，也会提示重新核对。修复前缺少必要的对照样本，先补验再接回原任务。检查只读本地文件，实际运行和业务验收仍由项目负责。
+
+[用法和边界](project-reasoning-loop/references/improvement-review.md#files) · 升级前备份旧版，解压到空目录并运行 `python -B verify_distribution.py`。只替换内层 Skill，保留项目记录。
+
+### English
+
+With an existing file list, `review_cycle.py --root DIR` can check each output and entry point against both the run receipt and the files on disk. Missing evidence keeps an alternative out of the shortlist. Single-file commands still work. Ordinary reviews now flag contradictory output hashes, and recovery waits for missing control observations. The reviewer reads files locally. Projects still verify execution and decide acceptance.
+
 ## v2.1.1 · 第一次开发就能用
 
 新做一个模块，先查有哪些办法可以沿用，说明差距和选择。第一次交付就能核对实际调用和结果。等有了可比记录，再判断是否省工、是否解决了旧问题。

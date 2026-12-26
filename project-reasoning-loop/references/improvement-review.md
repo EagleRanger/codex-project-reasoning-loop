@@ -62,6 +62,18 @@
 }
 ~~~
 
+<a id="files"></a>
+### 多份成果和实际调用的文件
+
+正文、附件和程序都可能换版。已有清单时，运行 `python -B scripts/review_cycle.py --input receipt.json --root DIR`。只指定受信任的本地目录。上面的单文件格式仍然可用。
+
+- 在 `task.artifacts` 写本次应交文件，在 `task.entries` 写应使用的入口文件。两组可以分别选用。每组是非空的“相对路径 → 小写 SHA-256”映射，路径用 `/` 分隔。沿用单文件 `artifact` 时可加 `task.entries`，不要同时写 `task.artifacts`。
+- 从实际回执取 `after.artifacts` 和 `after.entries`。例如，`sample.txt` 内容仍为 `abc` 时，成果映射为 `{"sample.txt":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}`。还有附件就另加一项。每份当前回执和候选都要覆盖所选组里的全部文件。入口另需真实的 `used:true`。只删一条指令做对照时，旧回执也要符合相同文件条件。
+- 缺项看 `verify_result`，版本冲突、文件缺失或未指定可信目录看 `recheck_version`，调用未证实看 `check_entry`。只有入口证据不能接回修复。原来要求的变化样本缺失或相互矛盾，也要先补验。单文件普通验收提供了 `after.artifact_sha256` 时，若与 `artifact` 冲突会提示重查。
+- 同号复发或阶段变化时，把这次复验的批次或阶段放进共同的 `basis`，用本次判据重测旧错例。以原任务确认范围和暂停状态。脚本无法识别未声明的文件、伪造的回执或未标出的新阶段，也不会执行入口程序。多份成果的摘要只按不同内容的指纹集合计算，路径和入口留在本地。
+
+**English.** Optionally provide nonempty `task.artifacts` and/or `task.entries` maps from relative paths to lowercase SHA-256 digests. Use forward slashes under a trusted `--root`. Keep the existing single `artifact` or use `task.artifacts`. Each current receipt and candidate must independently report matching maps under `artifacts` and `entries`, with `used:true` for entries. A single-rule comparison also checks the baseline maps. Include a new stage or attempt in the common `basis` when replaying a defect. File checks establish version agreement only. The project supplies reliable run evidence and the required scope.
+
 **定期复盘。** 从项目复验结果只取 `summary`，将这些对象放进 `{"summaries":[...]}` 传给同一命令。用项目代号，文件指纹也仅在已授权的范围内传递。不同项目、不同证据才提示查共因。上次的 `signals` 可作为 `previous` 传入，避免重复提示。`acceptance_gap` 表示验收漏错，`repair_entry` 表示漏调方法，`reopen_method` 表示调用后仍错，`lost_protection` 表示原有功能退化。来源和因果关系由项目核查，摘要不能证明不同团队独立验证过同一方法。
 
 **English.** Run `python -B scripts/review_cycle.py --input receipt.json` or pipe JSON on stdin. The first example checks a single run without inferring improvement. The second compares alternatives and suggests `after` for a fresh trial. For recovery, add `--root .` in a trusted sample directory containing `sample.txt` with exactly the bytes `abc`. Change the file to see `recheck_version`. A verified recovery suggests resuming the original task. Only the optional `summary` belongs in an authorized periodic review. Send a `summaries` array and optionally the last `signals` map as `previous`. The output is advisory.
