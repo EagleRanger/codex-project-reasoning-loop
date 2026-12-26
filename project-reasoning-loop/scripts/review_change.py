@@ -50,9 +50,22 @@ def _required_fields(source, at):
 DIMENSIONS = ("interventions", "recurrences", "steps", "resources")
 
 
+def contradicted(record):
+    if not isinstance(record,dict):
+        return False
+    return (any(record.get(k) is False for k in ('ok','success','verified','passed'))
+            or any(type(record.get(k)) is int and record[k]!=0 for k in ('exit','exit_code','returncode'))
+            or any(record.get(k) for k in ('failed','failures','errors','unfinished_steps'))
+            or str(record.get('status','')).lower() in
+                ('failed','error','partial','blocked','in_progress','paused','cancelled','unverified'))
+
+
 def assess_alternative(a, b, changes, measures=None, invocation=None):
     """Compare only recorded costs under a previously checked common basis. Never promote."""
     paths = {key: "/metrics/"+key for key in DIMENSIONS}
+    if (any(isinstance(x,dict) and isinstance(x.get('metrics'),dict) and 'elapsed_ms' in x['metrics']
+            for x in (a,b)) or any(s.startswith('elapsed_ms=') for s in measures or ())):
+        paths['elapsed_ms'] = '/metrics/elapsed_ms'
     explicit = set()
     for spec in measures or ():
         key, _, path = spec.partition("=")
@@ -74,9 +87,9 @@ def assess_alternative(a, b, changes, measures=None, invocation=None):
     improved = [k for k,v in measured.items() if v["delta"]<0]
     worse = [k for k,v in measured.items() if v["delta"]>0]
     changes = set(changes)
-    if changes & {"regressed","still_failing"}:
+    if contradicted(b) or changes & {"regressed","still_failing"}:
         verdict, action = "reject","候选未过原验收。保留有效部分，修失败项。"
-    elif not changes or changes - {"retained","recovered"}:
+    elif (contradicted(a) and "recovered" not in changes) or not changes or changes - {"retained","recovered"}:
         verdict, action = "unverified","两版验收证据不全，先核原成果。"
     elif invocation != "observed":
         verdict, action = "unattributed","未证实候选实际执行，先核调用。"
@@ -92,6 +105,8 @@ def assess_alternative(a, b, changes, measures=None, invocation=None):
         verdict, action = "keep","未见增益，不叠加新做法。"
     return {"verdict":verdict,"quality_improved":"recovered" in changes and changes <= {"retained","recovered"},
             "measured":measured,"unknown":unknown,"improved":improved,"worse":worse,
+            "elapsed_status":"measured" if "elapsed_ms" in measured else "unknown",
+            **({"measure_paths":{k:paths[k] for k in sorted(explicit)}} if explicit else {}),
             "next":action,"auto_promote":False}
 
 

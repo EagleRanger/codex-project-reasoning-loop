@@ -1,5 +1,13 @@
 # Release notes
 
+## v2.1.3 · 核对简化后的真实代价
+
+步骤变少但用时变长，原方案和新方案就各有代价。现在可以直接比较同口径的耗时，保留原来没有计时的记录。验收和执行结果矛盾时先复查。
+
+候选方案的比较结果列出同一输入下各项成本均不占优势的方案。并列时保留原方案。旧文件和命令均可继续使用，不要求补录计时。
+
+Optional elapsed time now participates in comparisons. The reviewer distinguishes incomplete timing, trade-offs and conflicting execution evidence, and lists dominated alternatives. No production action is taken.
+
 ## v2.1.2 · 正文改了，附件和实际用的程序也对得上吗？
 
 已有文件清单时，给 `review_cycle.py` 加 `--root`，可逐份核对这次要交的文件和实际调用的程序。漏交附件会提示补验，程序换版会提示重新核对。比较提速方案时，缺少这批文件证据的候选不能胜出。

@@ -2,7 +2,7 @@
 name: project-reasoning-loop
 description: Use for long-running projects, new development, refactoring, handoffs, and recurring failures. Recover unfinished goals, compare existing methods before building, check real outcomes, and reuse verified lessons across tasks. Keep one-step work lightweight.
 metadata:
-  version: "2.1.2"
+  version: "2.1.3"
 ---
 
 # Project Reasoning Loop

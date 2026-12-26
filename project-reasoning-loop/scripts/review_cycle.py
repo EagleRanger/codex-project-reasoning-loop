@@ -7,9 +7,9 @@ import re
 import sys
 
 if __package__:
-    from .review_change import compare, unique
+    from .review_change import compare, unique, contradicted
 else:
-    from review_change import compare, unique
+    from review_change import compare, unique, contradicted
 
 
 SIGNALS = {"acceptance_gap", "repair_entry", "reopen_method", "lost_protection"}
@@ -81,7 +81,10 @@ def trial(task, before, options, rule=None, artifact=None):
             out["attempts"][name] = {"state": "unverified"}
     # Only suggest a candidate that dominates every other qualified alternative.
     winners = [n for n, x in finalists.items()
-               if all(all(x[k] <= v for k, v in y.items()) for y in finalists.values())]
+               if all(set(x)==set(y) and all(x[k] <= v for k, v in y.items()) for y in finalists.values())]
+    out["dominated"] = sorted(n for n,x in finalists.items() if any(
+        set(x)==set(other) and all(other[k]<=x[k] for k in x) and other!=x
+        for other in finalists.values()))
     if len(winners) == 1:
         out.update(selected=winners[0], state="test_locally")
     return out
@@ -205,6 +208,8 @@ def daily(data, root=None):
     for action in ("recheck_version", "verify_result"):
         if action in gaps:
             return dict(out, action=action)
+    if green and any(contradicted(row) for row in rows):
+        return dict(out, action="verify_result")
     if issue or "failed" in checks or variation == "failed":
         if issue and green:
             signal = "acceptance_gap"

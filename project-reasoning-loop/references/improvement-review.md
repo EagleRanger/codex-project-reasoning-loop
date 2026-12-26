@@ -14,7 +14,7 @@
 
 `basis` 必须来自原验收，含足以区分工作对象、版本、工作量和条件的字段。脚本只核逐值一致，不能判断取样是否公平。`requirements` 指向原布尔验收字段。`before`、`after` 可各用同版片段数组，缺项保留未知，相反回执先核。`used` 只取真实调用证据。原始材料和账号数据均留本地。
 
-同口径、越低越好的数值可用 `metrics` 的 `interventions`、`recurrences`、`steps`、`resources` 或重复指定 `--measure steps=/calls` 等。没有记录就留空。多份回执不累加成本。示例只证明修好一项，保护一项，步骤从四变二，结论为 `partial`。输出 `reject` 表示验收失败，`tradeoff` 表示有代价，`prefer_candidate` 仍需独立验证。退出码 0 表示得出判断，绝不自动结案、授予权限或推广。输入不可比或无效时退出 2。
+同口径、越低越好的数值可用 `metrics` 的 `interventions`、`recurrences`、`steps`、`resources`、`elapsed_ms` 或重复指定 `--measure steps=/calls` 等。没有记录就留空。多份回执不累加成本。示例只证明修好一项，保护一项，步骤从四变二，结论为 `partial`。输出 `reject` 表示验收失败，`tradeoff` 表示有代价，`prefer_candidate` 仍需独立验证。退出码 0 表示得出判断，绝不自动结案、授予权限或推广。输入不可比或无效时退出 2。
 
 <a id="cycle"></a>
 ## 项目日常自检和跨项目复盘
@@ -137,3 +137,7 @@ assert run_cases(cases, ready)["status"] == "pass"
 已送达、能正式回报且能保留返回点时，先办其余工作。结果、故障或需判断的取舍到达后，从原步骤接回。无回执先核目标、进度及在途动作。普通工具取结果、必要授权和新增范围不计作空等或催办。没有可靠回报路径，就明确说明未完项和恢复条件。
 
 沿项目已有复盘接续未结项，拿实际新任务验证修正。相似现象不证明同因。不要为补指标开业务、收集聊天或另建监控。
+
+### Compare like with like
+
+Use `metrics.elapsed_ms` for comparable end-to-end time. If only one side is timed, time is unknown. If neither was timed, the existing four measures still apply. A shorter procedure that takes longer is a trade-off. Explicit execution failures invalidate an apparent win. Compare each alternative against the same control, preserve alternatives when costs conflict, and test a winning change on another real input. Rewording a receipt or repeating the same sample is not evidence of transfer.

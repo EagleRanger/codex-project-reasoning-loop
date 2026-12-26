@@ -346,3 +346,32 @@ class FileEvidence(unittest.TestCase):
             cmd = subprocess.run(args, input=payload, capture_output=True, check=True)
             self.assertEqual(json.loads(cmd.stdout)["action"], expected)
             self.put("tool.py", b"v3")
+
+
+class ComparableCosts(unittest.TestCase):
+    @staticmethod
+    def timed(steps,ms):
+        r=result(steps)
+        r["metrics"]["elapsed_ms"]=ms
+        return r
+
+    def test_time_cost_can_reverse_a_simplification(self):
+        out=review(sample(before=self.timed(3,110),after=self.timed(2,170)))
+        self.assertEqual(out["comparison"]["verdict"],"tradeoff")
+        self.assertEqual(out["comparison"]["worse"],["elapsed_ms"])
+
+    def test_time_absent_is_not_zero(self):
+        self.assertEqual(review(sample())["comparison"]["elapsed_status"],"unknown")
+        self.assertEqual(review(sample(before=self.timed(5,100)))["comparison"]["verdict"],"partial")
+
+    def test_false_receipt_does_not_win(self):
+        for flag in (dict(verified=False),dict(ok=False),dict(exit_code=2),dict(status="blocked")):
+            self.assertEqual(review(sample(after=result(1,**flag)))["action"],"verify_result")
+            report=review(sample(candidates={"failed":result(1,**flag)}))
+            self.assertNotEqual(report["trial"]["selected"],"failed")
+
+    def test_alternative_with_higher_costs_is_dominated(self):
+        out=review(sample(candidates={"lower":result(2)}))["trial"]
+        self.assertEqual(out["selected"],"lower")
+        self.assertEqual(out["dominated"],["after"])
+        self.assertEqual(review(sample(candidates={"tie":result(3)}))["trial"]["selected"],None)
