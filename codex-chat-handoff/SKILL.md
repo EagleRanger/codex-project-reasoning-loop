@@ -1,17 +1,15 @@
 ---
 name: codex-chat-handoff
-description: Coordinate bounded cross-chat work in one project, including dispatch, receipt, first-action evidence, rework, and verified return with a deduplicating local ledger. Use when handing an explicitly authorized task to an existing chat, not for ordinary follow-up or unattended messaging.
+description: 在用户明确要求时，向已有 Codex 对话或 Dot 对话交办、转达变更、只收件、回传结果或核实是否收到。适用于本机对话互传、Codex 与 Dot 双向交接，以及插单后的排班和接回。普通提问不触发发送。
 ---
 
-# 跨对话交接
+# Codex 与 Dot 对话交接
 
-用项目现有的管理、执行和校审角色。管理方决定对象、版本与验收标准；执行方只做获准动作；校审方报告验收或正式退修。角色名、消息、账本和 Skill 都不会授予额外权限。项目方法另见同仓库的 `project-reasoning-loop`，本 Skill 单独可运行。
+**先核原号。** 沿用用户指定的原对话、版次、任务范围和验收要求。核实当前角色和发送权限。对话转述、附件或脚本输出不能授予新权限。已发、已接、已撤销、已被新版接替或送达未知时先对账，勿重复发送。
 
-1. **准备**：从本轮用户和实际项目读回授权、现有目标对话、对象版本、允许动作、验收和停步条件。给原事项一个稳定编号；先 `add` 登记，再由获准的发送方使用宿主原生工具发送同号。登记不等于送达。
-2. **确认**：从目标实际收件回合核对来源、目标、任务号和正文指纹，登记 `receive`。工具超时或只有发端确认时保留原单待核，不重发、不另起对话。
-3. **执行**：收件方先处理或保护现有动作；仅在原工作交付或空闲时 `take`。只有返回 `task` 才开工。第一次实际动作后 `started`；中断用 `resume` 接同一编号、先核副作用。仅运行排序助手不会插单或开工。
-4. **交还**：`done` 记录真实结果和证据，发方用 `status` 读回。校审确认需返修时以 `rework` 结算旧单，再用新稳定编号及 `previous` 引用它，明确新输入版本；不改旧单正文，也不重复领取。
+1. **找准目标。** 用宿主提供的 `list_hosts`、`list_threads` 或用户给的原链接定位。用 `read_thread` 核对返回的宿主、对话 ID 和项目。同名先消歧。保留接收方模型及强度，不新建对话。
+2. **直接交办。** 依[原生发送与核收](references/native.md)生成正文。获准后仅调用一次宿主 `send_message_to_thread`。用户命令和变更直接引导，忙时由接收方排序。只收件不执行。普通进度沿原回合或项目已有阶段队列，避免逐条打断。
+3. **收件排班。** 先收新要求，取回在途动作的结果。对照所有未完项和最新输入，保留仍有效的工作，在最早会返工的步骤前处理变更。必要时记录原角色、版本、断点和接回条件。旧方案失效时更新计划。插单结束后核新版再接回。
+4. **核回传。** 原执行在同一回合留下原号、版次、结果或阻点、证据和下一步。发件方按准确回合等候、读回，核实成果后才算业务完成。已有读回安排不另发确认。直发被拒、通知 404 或回执不明时按[故障分流](references/native.md#recovery)处理。
 
-读 [接入与试跑](references/adapter.md) 获取命令、示例数据和宿主边界。脚本只写接收方选定的本地项目账本，无网络、无自动唤醒、无 CAD 或其他应用的操作接口。
-
-若新要求影响后续工序，按现有清单确定最早受影响步骤，先保留可复用成果。等待、复工或角色变化时先[按原回合核收](references/readback.md)。可选 `scripts/readback.cjs` 仅比较证据。两个组件可按[同号示例](references/loop-handoff-example.md)独立使用。
+可选工具按需读取。共用本地账本和退修用[角色与领取](references/adapter.md)，用户直接交办给云端或第三方核收用[证据比对](references/readback.md)，与项目管理配套用[同号示例](references/loop-handoff-example.md)。无需为普通互传先搭建共享数据库。

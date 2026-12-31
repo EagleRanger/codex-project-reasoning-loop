@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex 与 Dot 对话交接"
+  short_description: "向已有 Codex 或 Dot 对话发送任务、安排插单并核对原回合结果"
+  default_prompt: "请用 $codex-chat-handoff 将指定任务交给目标原对话，核对同号回执并带回结果。"
