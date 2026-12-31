@@ -1,11 +1,14 @@
 """Offline cases for the daily and periodic public entry points."""
+from contextlib import contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from review_cycle import review
 
@@ -21,6 +24,83 @@ def sample(**kw):
 
 
 class ReviewCycle(unittest.TestCase):
+    def test_receipt_does_not_define_its_own_evidence(self):
+        for key in ("entries", "artifacts", "reuse_id", "artifact_sha256"):
+            for side in ("before", "after"):
+                data = sample()
+                data[side][key] = {"unverified.py": "0"*64} if key in ("entries", "artifacts") else "0"*64
+                for row in (data[side], [data[side]]):
+                    report = review(data | {side: row})
+                    self.assertEqual((report["action"], report.get("signal")),
+                                     ("use_project_review", "unbound_evidence"), (key, side))
+                # A declared boolean of the same name is an ordinary result.
+                data["task"]["requirements"].append("/"+key)
+                data["before"][key] = data["after"][key] = True
+                self.assertEqual(review(data)["comparison"]["verdict"], "prefer_candidate")
+
+    def test_same_omission_in_two_paths_is_not_a_saving(self):
+        data = sample()
+        required = {"A": ["dimension", "peers"], "B": ["peers"]}
+        data["task"]["variations"] = {"coverage": {"expected": required}}
+        for seen in (["peers"], ["peers", "peers"], ["peers", "other"]):
+            for side in ("before", "after"):
+                data[side]["variations"] = {"coverage": required | {"A": seen}}
+            self.assertEqual(review(data)["action"], "repair")
+        data["after"]["variations"] = {"coverage": required}
+        self.assertNotEqual(review(data).get("comparison", {}).get("verdict"), "prefer_candidate")
+        data["before"]["variations"] = {"coverage": required}
+        self.assertEqual(review(data)["comparison"]["verdict"], "prefer_candidate")
+
+    def test_single_baseline_list_keeps_goal_and_alternative_guards(self):
+        bad = result(goal_review={"met": False})
+        self.assertEqual(review(sample(before=[bad]))["action"], "verify_result")
+        data = sample(before=[result()], after=result(1, reuse_id="unknown"), candidates={"safe": result(3)})
+        self.assertEqual(review(data)["trial"]["selected"], "safe")
+
+    def test_lean_review_scope(self):
+        d=sample()
+        self.assertNotIn('structure_review',review(d))
+        d['task']['change']='refactor'
+        self.assertIn('落地前',review({'task':d['task']})['structure_review'])
+        self.assertIn('待证',review(d)['structure_review'])
+        self.assertNotIn('structure_review',review(dict(d,state='paused')))
+        d['task']['mode']='Light'
+        self.assertNotIn('structure_review',review(d))
+
+    def test_one_removal_needs_equal_coverage_and_no_cost_transfer(self):
+        d=sample()
+        d['task'].update(change='repeated_cost',variations={'wrong':{'expected':'hold'}})
+        for x in ('before','after'):d[x]['variations']={'wrong':'hold'}
+        self.assertNotIn('可删合',review(d)['structure_review'])
+        d['after']['simplified']='duplicate check'
+        self.assertIn('可删合',review(d)['structure_review'])
+        d['after']['metrics']['resources']+=1
+        self.assertIn('保留原路',review(d)['structure_review'])
+        d['after']['variations']['wrong']='pass'
+        self.assertIn('必要保留',review(d)['structure_review'])
+        d['after']['variations']={}
+        self.assertNotIn('可删合',review(d).get('structure_review',''))
+
+    def test_shared_file_is_read_once_both_roles_still_checked(self):
+        from unittest.mock import patch
+        import review_cycle as module
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'run.py'
+            path.write_bytes(b'print(1)')
+            pins={'run.py':hashlib.sha256(path.read_bytes()).hexdigest()}
+            d=sample()
+            for x in ('task','before','after'):d[x].update(entries=pins,artifacts=pins)
+            with patch.object(module,'matches',wraps=module.matches) as check:
+                self.assertEqual(review(d,Path(tmp))['action'],'review_result')
+                self.assertEqual(check.call_count,1)
+            d['task']['entries']={'run.py':'0'*64}
+            self.assertEqual(review(d,Path(tmp))['action'],'recheck_version')
+            d['task']['entries']=pins
+            del d['after']['entries']
+            self.assertEqual(review(d,Path(tmp))['action'],'verify_result')
+            path.write_bytes(b'changed')
+            self.assertEqual(review(d,Path(tmp))['action'],'recheck_version')
+
     def test_start_without_making_up_a_previous_run(self):
         reuse = {}
         data = {"task": {"reuse": reuse}}
@@ -265,6 +345,81 @@ class FileEvidence(unittest.TestCase):
             out = review(sample(artifact=pin, after=row), self.root)
             self.assertEqual(out["action"], "recheck_version")
             self.assertNotIn("comparison", out)
+
+        for side in ("before", "after"):
+            data = sample(artifact=pin)
+            for k in ("before", "after"):
+                data[k]["artifact_sha256"] = pin["sha256"]
+            self.assertEqual(review(data, self.root)["comparison"]["verdict"], "prefer_candidate")
+            data[side]["artifact_sha256"] = "0"*64
+            self.assertEqual(review(data, self.root)["action"], "recheck_version")
+
+    def test_current_file_read_rejects_same_metadata_in_place_change(self):
+        p = self.root / "page.txt"
+        pin = dict(path=p.name, sha256=self.outputs[p.name])
+        original = p.stat()
+        opened = Path.open
+        fired = False
+
+        def inject(q, *args, **kwargs):
+            stream = opened(q, *args, **kwargs)
+            if q == p and args == ("rb",):
+                fetch = stream.read
+
+                def read(*a, **kw):
+                    nonlocal fired
+                    data = fetch(*a, **kw)
+                    if data and not fired:
+                        fired = True
+                        with opened(p, "r+b") as writer:
+                            writer.write(b"def")
+                        os.utime(p, ns=(original.st_atime_ns, original.st_mtime_ns))
+                    return data
+                stream.read = read
+            return stream
+
+        with patch.object(Path, "open", inject):
+            self.assertEqual(review(sample(artifact=pin), self.root)["action"], "recheck_version")
+        self.assertTrue(fired)
+        self.assertEqual(p.read_bytes(), b"def")
+        now = p.stat()
+        self.assertTrue(os.path.samestat(original, now))
+        self.assertEqual((original.st_mtime_ns, original.st_size), (now.st_mtime_ns, now.st_size))
+
+    def test_opened_file_identity_cannot_borrow_another_object(self):
+        p = self.root / "page.txt"
+        pin = dict(path=p.name, sha256=self.outputs[p.name])
+        p.write_bytes(b"def")
+        alternate = self.root / "alternate.txt"
+        alternate.write_bytes(b"abc")
+        saved = self.root / "saved.txt"
+        original = p.stat()
+        opened = Path.open
+        fired = False
+
+        def inject(q, *args, **kwargs):
+            if q != p or args != ("rb",) or fired:
+                return opened(q, *args, **kwargs)
+
+            @contextmanager
+            def switched():
+                nonlocal fired
+                fired = True
+                p.replace(saved)
+                alternate.replace(p)
+                try:
+                    with opened(p, *args, **kwargs) as stream:
+                        yield stream
+                finally:
+                    p.replace(alternate)
+                    saved.replace(p)
+            return switched()
+
+        with patch.object(Path, "open", inject):
+            self.assertEqual(review(sample(artifact=pin), self.root)["action"], "recheck_version")
+        self.assertTrue(fired)
+        self.assertEqual(p.read_bytes(), b"def")
+        self.assertTrue(os.path.samestat(original, p.stat()))
 
     def test_non_exploratory_control_needs_an_old_observation(self):
         data = self.data | self.repair

@@ -4,17 +4,19 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import re
 from pathlib import Path
 
 
 HEADING_RE = re.compile(
-    r"^##[ \t]+((?:LES|GRC)-\d{8}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?=[ \t:：—–-]|$)(.*)$",
+    r"^##[ \t]+((?:LESSON|LES|GRC)-\d{8}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?=[ \t:：—–-]|$)(.*)$",
     re.MULTILINE,
 )
 STANDARD_RE = re.compile(r"^## ((?:LES|GRC)-\d{8}-\d{3}):", re.MULTILINE)
 FIELD_RE = re.compile(r"^\*\*([^*\r\n]+):\*\*[ \t]*(.*)$", re.MULTILINE)
 SECTION_RE = re.compile(r"^###[ \t]+(.+)$", re.MULTILINE)
+LOOP_SECTION_RE = re.compile(r"^##[ \t]+(.+)$", re.MULTILINE)
 
 REQUIRED = {
     "LES": {
@@ -66,7 +68,7 @@ TASK_LANE_MARKERS = {
 }
 
 
-def record_text(text: str) -> str:
+def record_text(text: str, *, keep_examples: bool = True) -> str:
     """Fenced examples are content, never record headings or authority fields."""
     lines = []
     marker = ""
@@ -75,7 +77,7 @@ def record_text(text: str) -> str:
             closing = line.lstrip(" ").rstrip()
             if len(line) - len(line.lstrip(" ")) <= 3 and closing.startswith(marker) and not closing.strip(marker[0]):
                 marker = ""
-            elif line.strip():
+            elif keep_examples and line.strip():
                 lines.append("    " + line)
             continue
         opening = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
@@ -87,25 +89,44 @@ def record_text(text: str) -> str:
 
 
 def split_entries(text: str) -> list[tuple[str, str, str]]:
-    matches = list(HEADING_RE.finditer(text))
+    headings = list(LOOP_SECTION_RE.finditer(text))
     entries: list[tuple[str, str, str]] = []
-    for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        title = match.group(2).lstrip(" \t:：—–-").strip()
-        entries.append((match.group(1), title, text[match.end() : end]))
+    for index, heading in enumerate(headings):
+        match=HEADING_RE.match(heading.group())
+        if match is None:
+            continue
+        end=headings[index+1].start() if index+1<len(headings) else len(text)
+        title=match.group(2).lstrip(" \t:：—–-").strip()
+        entries.append((match.group(1),title,text[heading.end():end]))
     return entries
+
+
+def indexed_fields(text):
+    pairs=[(k.strip(),v.strip()) for k,v in FIELD_RE.findall(text)]
+    return dict(pairs), Counter(k for k,_ in pairs)
+
+
+def indexed_sections(text, pattern):
+    headings=list(pattern.finditer(text))
+    pairs=[(h.group(1).strip(),text[h.end():headings[i+1].start() if i+1<len(headings) else len(text)].strip())
+           for i,h in enumerate(headings)]
+    return dict(pairs), Counter(k for k,_ in pairs)
+
+
+def duplicate_authorities(fields, sections, field_names, section_names):
+    return [f"duplicate {kind} {k}" for kind,counts,names in
+            (("field",fields,field_names),("section",sections,section_names))
+            for k in sorted(names) if counts[k]>1]
 
 
 def validate_entry(entry_id: str, title: str, body: str, *, legacy_gaps: list[str] | None = None) -> list[str]:
     kind = entry_id[:3]
     spec = REQUIRED[kind]
-    fields = {key.strip(): value.strip() for key, value in FIELD_RE.findall(body)}
-    sections = {}
-    headings = list(SECTION_RE.finditer(body))
-    for index, heading in enumerate(headings):
-        end = headings[index + 1].start() if index + 1 < len(headings) else len(body)
-        sections[heading.group(1).strip()] = body[heading.end():end].strip()
-    errors: list[str] = []
+    fields, field_counts = indexed_fields(body)
+    sections, section_counts = indexed_sections(body, SECTION_RE)
+    errors = [f"{entry_id}: {msg}" for msg in duplicate_authorities(
+        field_counts,section_counts,spec["fields"],spec["sections"])]
+
 
     # A non-standard heading still has a boundary. Report missing schema
     # separately for old notes; explicit empty values and failed promotion
@@ -139,19 +160,17 @@ def validate_entry(entry_id: str, title: str, body: str, *, legacy_gaps: list[st
 
 
 def validate_project_loop(path: Path, require_task_lanes: bool = False) -> list[str]:
-    text = path.read_text(encoding="utf-8")
-    fields = {key.strip(): value.strip() for key, value in FIELD_RE.findall(text)}
-    sections = {
-        match.strip()
-        for match in re.findall(r"^##\s+(.+?)\s*$", text, flags=re.MULTILINE)
-    }
-    errors: list[str] = []
+    text = record_text(path.read_text(encoding="utf-8-sig"), keep_examples=False)
+    fields, field_counts = indexed_fields(text)
+    sections, section_counts = indexed_sections(text, LOOP_SECTION_RE)
+    errors = [f"PROJECT_LOOP.md: {msg}" for msg in duplicate_authorities(
+        field_counts,section_counts,PROJECT_LOOP_FIELDS,PROJECT_LOOP_SECTIONS|{TASK_LANE_SECTION})]
     for field in sorted(PROJECT_LOOP_FIELDS - fields.keys()):
         errors.append(f"PROJECT_LOOP.md: missing field {field}")
     for field in sorted(PROJECT_LOOP_FIELDS & fields.keys()):
         if not fields[field]:
             errors.append(f"PROJECT_LOOP.md: empty field {field}")
-    for section in sorted(PROJECT_LOOP_SECTIONS - sections):
+    for section in sorted(PROJECT_LOOP_SECTIONS - sections.keys()):
         errors.append(f"PROJECT_LOOP.md: missing section {section}")
     if fields.get("Status") not in {"active", "paused", "retired"}:
         errors.append("PROJECT_LOOP.md: Status must be active, paused, or retired")
@@ -163,7 +182,7 @@ def validate_project_loop(path: Path, require_task_lanes: bool = False) -> list[
         errors.append(f"PROJECT_LOOP.md: missing section {TASK_LANE_SECTION}")
     if TASK_LANE_SECTION in sections:
         for marker in sorted(TASK_LANE_MARKERS):
-            if marker not in text:
+            if marker not in sections[TASK_LANE_SECTION]:
                 errors.append(f"PROJECT_LOOP.md: task-lane section missing marker {marker}")
     return errors
 

@@ -88,6 +88,12 @@ def project_loop_template(loop_id: str) -> str:
 - Rollback and recovery (current version, remaining outcome and safe return point):
 - Per-run manifest policy:
 
+## Project-owned improvement
+
+- At ordinary completion use the original outcome, repeated error, handoff and cost receipts; review success as well as failure. Pick one evidenced opportunity, trial-delete with the original owner, then validate the real entry. The existing weekly review uses the same evidence; no separate form or run.
+- Ordinary review returns go directly to execution. Recurring errors or an acceptance-check gap go to the original project owner; code repair uses the original developer. Only unresolved shared causes go to central management. Preserve original event/version and recheck the original task.
+- Keep validated low-frequency protections. Replace or retire default lessons only with scoped counterevidence or a measured superior substitute; retain history and restore path.
+
 ## Outbound to global loop
 
 - Candidate queue: `.project-reasoning/GLOBAL_CANDIDATES.md`

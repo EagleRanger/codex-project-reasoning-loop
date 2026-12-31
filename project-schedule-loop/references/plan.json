@@ -1,0 +1,28 @@
+{
+  "project": "delivery-example",
+  "goal": "核验四条记录并交付汇总",
+  "steps": [
+    {
+      "id": "load",
+      "revision": "1",
+      "accept": "来源唯一，记录数为四"
+    },
+    {
+      "id": "check",
+      "revision": "1",
+      "needs": [
+        "load"
+      ],
+      "priority": 2,
+      "accept": "核全部记录，保留第四条"
+    },
+    {
+      "id": "summary",
+      "revision": "1",
+      "needs": [
+        "check"
+      ],
+      "accept": "重新打开汇总并独立复算总数"
+    }
+  ]
+}

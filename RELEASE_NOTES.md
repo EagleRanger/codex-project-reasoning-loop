@@ -1,5 +1,29 @@
 # Release notes
 
+## v2.1.5 配套整合包 · 从排期到交付
+
+新增 `project-schedule-loop` 1.0.0，随包附 `iterative-programming` 0.1.7、`codex-chat-handoff` 1.1.0 和 `project-reasoning-loop` 2.1.5。
+
+排期和执行共用一份计划。优先级调整保留已验结果，输入或验收要求变化时重核受影响的下游。未确认的票据先核对，不重复提交。重复退修遇到相同版本的停点时，重启后仍保留问题。命令行提供只读排期与临时完整演示，项目可用 Python 回调接入真实执行及独验。
+
+The optional suite includes dependency scheduling, an event-driven execution loop, iterative programming and local handoff records. Run the offline demo before connecting trusted executors. Host-side wake-ups and external messaging are not included.
+
+## v2.1.5 · 从成功的任务里找改进，让下一次执行更可靠
+
+例如，一份清单预览只显示前三项，第四项还在等审核。检查预览是否正确只能回答显示问题。项目还要核对完整清单，确认第四项仍能被找到，审核回来以后仍能接上。
+
+- **把复盘提前。** 设计成形时先比较更短的路径。交付前选一处重复工作做对照，保留验收、故障反例和必要的恢复能力。一次成功只说明这次可用，跨项目复用还需要独立证据。
+- **分开检查安装与实际使用。** 新增按需的环境探查和能力验收。分别核实安装、入口选择、本机适配、执行、实际效果与稳定性。证据不足的阶段保留未知，不转成执行许可。
+- **保护原版证据。** 使用带文件指纹的回执时，复核正在读取的文件以及当前路径指向的内容。原路径下的等长改写也需要复查。核验只对检查时点有效。
+- **恢复时对准原操作。** 回执缺号、来源冲突或结果未知时，先查原件。保留已经确认的成果，暂不把尚未结清的操作计为效率收益。
+- **沿用现有项目记录。** 初始化模板和记录检查已同步更新。升级前保留项目的 `.project-reasoning/`。同名 Skill 的探查结果可能带有本机路径，分享前请脱敏。
+
+本次合并了自 v2.1.3 以来的通用改进。安装包提供 Skill、文档、检查脚本和离线测试。自动唤醒、跨机通信、可视化工作台等功能依赖各自的宿主和项目实现，安装本包不会启动这些服务。
+
+### English
+
+Review successful runs for unnecessary work, test a simpler path against the same acceptance criteria, and verify which installed entry actually ran. The optional local checks distinguish discovery, permission, execution, outcome and stability. Recheck changed files and reconcile uncertain operations by their original identifiers before retrying. Existing project records stay in place. The package does not install a scheduler, desktop integration or cross-machine relay.
+
 ## v2.1.3 · 核对简化后的真实代价
 
 步骤变少但用时变长，原方案和新方案就各有代价。现在可以直接比较同口径的耗时，保留原来没有计时的记录。验收和执行结果矛盾时先复查。

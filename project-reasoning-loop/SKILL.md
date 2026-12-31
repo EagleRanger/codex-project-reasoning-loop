@@ -2,7 +2,7 @@
 name: project-reasoning-loop
 description: Use for long-running projects, new development, refactoring, handoffs, and recurring failures. Recover unfinished goals, compare existing methods before building, check real outcomes, and reuse verified lessons across tasks. Keep one-step work lightweight.
 metadata:
-  version: "2.1.3"
+  version: "2.1.5"
 ---
 
 # Project Reasoning Loop
@@ -42,9 +42,11 @@ Skip a dedicated project loop for one-step, low-risk work with no meaningful res
 
 For a change that could affect other modules, [trace the old and new dependencies](references/improvement-review.md#impact). Pick the smallest [variation](references/improvement-review.md#variations) that could expose a mistaken assumption. Check one property that should survive and one condition that should change the decision. Preserve independently verified results. Resume affected actions only when their prerequisites hold.
 
-Before building or redesigning, compare local methods, official guidance and mature implementations. Briefly report what fits, what is missing and why you chose that route. Check provenance, licensing and dependencies before testing external code in isolation. Try the shortest real path first. Keep domain decisions independent and verify them on project data. On a stage change, reuse the current goal and record only the gap, evidence and next action missing from the original task.
+For substantial development, redesign or recurring waste, [simplify twice](references/improvement-review.md#necessity). Before coding, compare local methods, official guidance and mature implementations. Start with the shortest working path. Remove each proposed layer in thought. Keep only responsibilities tied to an observed failure or necessary constraint. Reuse or merge existing ones. Check external code for provenance, licensing and dependencies before isolated use. Validate independent domain judgments on project data.
 
-Use [the local reviewer](references/improvement-review.md#cycle) when task data already exists. Run `python -B scripts/review_cycle.py --input receipt.json` from the Skill folder. It can start with a reuse choice, a single result or a pending state. When several files matter, [check the outputs and actual entry points](references/improvement-review.md#files) against the current run. Distinguish a reopened issue or changed stage in the comparison basis. Use existing project checks directly for unstructured work. Compare simpler routes after success. With no prior run, verify current outcomes and leave improvement unknown. If a checklist missed a defect, replay the original failure and an unaffected case under the corrected check. Resume the original goal. Periodically review independent cases for common causes and counterexamples before changing shared guidance.
+Before handoff, test one plausible deletion, merge or substitution on an isolated copy. Compare the same real entry, protected behavior, failure case and costs. Adopt only a demonstrated gain without loss, then verify the live entry. Otherwise retain the necessary part or name the missing evidence. One line with a reference suffices. Skip this for lightweight tasks. Revisit recurring costs on independent runs.
+
+Use [the local reviewer](references/improvement-review.md#cycle) on existing receipts via `python -B scripts/review_cycle.py --input receipt.json`, or the project's own checks. [Verify files and entry points](references/improvement-review.md#files). Mark stage changes, leave gains unknown without a baseline, and retest any missed defect plus an unaffected case. Resume the original goal.
 
 Use the two levels as a controlled improvement loop, not a one-way template hierarchy:
 
@@ -55,6 +57,10 @@ Use the two levels as a controlled improvement loop, not a one-way template hier
 5. The global maintenance task compares independent contexts, reviews boundaries and counterexamples, obtains any required approval, and only then updates the global method.
 
 The global Loop never pulls raw project state upward, and an execution task never promotes its own finding directly. Every upward change passes project-local admission first, then global review.
+
+Every project owns the same small learning loop on successful as well as failed delivery, using existing actual receipts and weekly review; no new routine, form or agent. Ask which evidenced rework, repeated read, expensive wait or handoff can be removed, keep the original acceptance and compare locally, then verify on real delivery. Separate local controlled gain, production gain under the same acceptance and independent reuse; rank evidence in that order of strength, never let benefit offset a failed protection or unknown outcome.
+
+Ordinary review corrections return directly to the original executor. Repeated failures or a missed acceptance criterion go to the original project owner; code repair goes to the original developer with the same event and version. Only unresolved shared causes return to central management. Keep rejected/superseded lessons as reference, not default recommendation; test the necessary protection before retiring one. For substantive software work use the applicable iterative-programming Skill if installed, otherwise this same local-first entry; no duplicate review.
 
 ## Coordinate with native Codex project and task management
 
@@ -118,6 +124,10 @@ Invalidate a prior compaction or recovery receipt when the objective, authority 
 ## Run the record admission test
 
 Before durable writes, check owner, derivability, future decision value, evidence maturity, duplication and minimum evidence using [record admission](references/record-lifecycle.md#run-the-record-admission-test). Prefer an authoritative pointer or updating an existing record to another log.
+
+## Check actual capability when context changes
+
+On setup, change or failure, [check only affected capabilities](references/capability-readiness.md). Verify the selected entry, actual use, effects and relevant side effects. Reconcile uncertain writes before trying another route. Reuse unchanged evidence.
 
 ## Separate conclusion dimensions
 

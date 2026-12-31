@@ -2,7 +2,33 @@
 
 **Project Reasoning Loop 是面向长期项目的半自动化管理框架，以 Codex Skill 交付。** 各项目在执行中积累经验，总管理从中提炼可复用的方法，再用后续任务的实际成效推动工作流自我迭代。
 
-[下载最新正式版](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest) · [安装与验证](#start) · [Skill 定义](project-reasoning-loop/SKILL.md) · [更新记录](RELEASE_NOTES.md) · [English](#english)
+[下载四件套](https://raw.githubusercontent.com/EagleRanger/codex-project-reasoning-loop/main/downloads/project-loop-suite-v2.1.5.zip) · [发行记录](https://github.com/EagleRanger/codex-project-reasoning-loop/releases) · [安装与验证](#start) · [Skill 定义](project-reasoning-loop/SKILL.md) · [更新记录](RELEASE_NOTES.md) · [English](#english)
+
+## 选择安装包
+
+| 你要做什么 | 下载 |
+| --- | --- |
+| 从目标排期，执行后验收，失败时退修再接回 | [四个 Skill 整合包 v2.1.5](https://raw.githubusercontent.com/EagleRanger/codex-project-reasoning-loop/main/downloads/project-loop-suite-v2.1.5.zip) |
+| 已有自己的执行器，只需要项目管理与复盘 | [管理 Loop 单独版 v2.1.5](https://raw.githubusercontent.com/EagleRanger/codex-project-reasoning-loop/main/downloads/project-reasoning-loop-v2.1.5.zip) |
+
+### 四个 Skill 如何配合
+
+| 环节 | Skill 与版本 | 负责的事 |
+| --- | --- | --- |
+| 明确目标和验收 | [project-reasoning-loop](project-reasoning-loop/SKILL.md) 2.1.5 | 区分用户要的成果与过程记录，用实际项目检验改进 |
+| 排期和连续执行 | [project-schedule-loop](project-schedule-loop/SKILL.md) 1.0.0 | 按前置和优先级选下一步，按回执接续，保护在途操作，支持退修 |
+| 开发和优化 | [iterative-programming](iterative-programming/SKILL.md) 0.1.7 | 先用代表性输入打通最短路径，再用反例验证能否简化 |
+| 跨对话交接 | [codex-chat-handoff](codex-chat-handoff/SKILL.md) 1.1.0 | 记录原号、收件、领取、首个动作和验收结果，区分通知与实际交付 |
+
+**先跑一遍完整示例。** 在整合包解压根目录运行以下命令。只用 Python 标准库和临时文件，不会访问你的项目。
+
+```bash
+python -B project-schedule-loop/scripts/schedule_loop.py --demo
+```
+
+示例把第四条记录漏掉，验收发现遗漏后只退回检查步骤。你会看到 `load → check → check → deliver`，最后返回 `complete`。真实项目可用 [计划示例](project-schedule-loop/references/plan.json) 和 [接入说明](project-schedule-loop/references/integration.md) 绑定已有的执行、核验和回件入口。
+
+**运行边界。** 排期按依赖和优先级决定先后，不生成日历定时任务。宿主调用执行循环后，已获授权的步骤可以连续推进。收到新指令时先处理在途结果，按最新版本重排。程序重启后可从同一账本查原票。对话离场后的自动唤醒仍需宿主支持。整合包没有绑定任何个人工作台、账号或服务。
 
 ## 运行逻辑
 
@@ -22,11 +48,15 @@
 
 <a id="中文要点"></a>
 
-## 本次更新
+## 本次更新 · v2.1.5
 
-步骤变少但用时变长，原方案和新方案就各有代价。现在可以直接比较同口径的耗时，保留原来没有计时的记录。验收和执行结果矛盾时先复查。
+**一个任务做成了，下次能不能少走几步？** 这一版把成功任务也纳入复盘。项目可以从一次顺利交付中找出重复的读取、转交或检查，拿同一份输入试着省掉一步，再核对结果有没有退步。
 
-修复后，先确认实际调用的入口和交付文件都对应当前版本。多文件任务可按需标明要保留的结果。旧证据、漏项或错版会触发复核。首次交付沿用原检查，单文件无需增加清单。
+- **动手前先简化。** 先问去掉某个模块会损失什么。交付前用隔离副本试删，复验正常结果和曾经出过错的情况。一次性小任务直接验成果。
+- **核对真正用上的版本。** 同名工具可能装在多个地方。先看实际选了哪一份，再看执行、成果和后续运行的证据。文件在原路径被换掉时，旧证据需要重新核对。
+- **接续时少做重复操作。** 上一步没有明确回执，先查原操作。保留已验证的部分，从第一处未完成的步骤继续。遇到暂停或缺少授权，保留原停点。
+
+[能力验收](project-reasoning-loop/references/capability-readiness.md) · [试删与对照](project-reasoning-loop/references/improvement-review.md#necessity)
 
 ## 核心能力
 
@@ -39,6 +69,12 @@
 | [流程优化](project-reasoning-loop/references/improvement-review.md#cycle) | 质量达标后，比较人工介入次数、问题复发次数、执行步数和资源消耗 | 量化收益，识别新增成本 |
 
 **首次运行可验收，提效判断需要可比基线。** 缺少基线时，变化记为 `unknown`。新方案须保留原有功能，并在独立任务中复验后再纳入项目流程。
+
+## 任务中断时怎样接回
+
+保留原目标、当前版本、最后一次验过的成果和第一个未完成的步骤。回合结束后，先区分正常等待、明确暂停和真正的故障。重新执行可能产生重复效果时，先查原回执。原负责人确认可以安全继续后，再从未完成处接回。
+
+自动唤醒和跨对话投递依赖宿主的事件接口。这个安装包提供项目方法与本地检查脚本，不会启动后台调度器、接管桌面或修改权限。环境探查结果可能包含本机路径，分享前请脱敏。
 
 ## 项目记录
 
@@ -56,16 +92,23 @@
 
 ## 安装与验证
 
-运行环境为 Codex 和 Python 3.10+。无需数据库或常驻服务，沿用 Codex 现有权限。
+管理核心与排期示例使用 Python 3.10+，不需要常驻服务。排期账本使用 Python 自带的 SQLite。交接脚本另需支持内置 `node:sqlite` 的 Node.js，已测 Node 24。
 
-解压 [Release 安装包](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest) 至空目录，在解压根目录执行完整性检查和测试。
+将选定的安装包解压至空目录，在解压根目录执行完整性检查和测试。
 
 ```bash
 python -B verify_distribution.py
 python -B -m unittest discover -s project-reasoning-loop/scripts
 ```
 
-验证通过后，将内层 `project-reasoning-loop/` 放入 Codex 的 Skills 目录，在新会话中调用 `$project-reasoning-loop`。升级前备份并移出旧版，保留项目记录。回滚时恢复原 Skill 目录。
+使用四件套时，可再运行以下检查。
+
+```bash
+python -B -m unittest discover -s project-schedule-loop/scripts
+node --test codex-chat-handoff/scripts/handoff.test.cjs codex-chat-handoff/scripts/readback.test.cjs
+```
+
+验证通过后，将需要的 Skill 文件夹分别放进同一宿主的 Skills 目录，确保每个文件夹里直接包含 `SKILL.md`。四件套请复制上表四个目录，在新会话中按需调用 `$project-reasoning-loop` 或 `$project-schedule-loop`。编程 Skill 的可选比较脚本从 `CODEX_HOME/skills` 或用户目录下的 `.codex/skills` 读取同套管理核心。项目专用读取器可选，缺少时依照仓库现有指南和测试工作。升级前备份并移出旧版，保留项目记录。回滚时恢复原 Skill 目录。
 
 <details>
 <summary>命令行接口与输入格式</summary>
@@ -80,6 +123,7 @@ python -B scripts/validate_records.py --root /path/to/project --require-project-
 | 用途 | 命令 |
 | --- | --- |
 | [校验组件清单](project-reasoning-loop/references/component-registry.md) | `python -B scripts/validate_component_registry.py --root /path/to/project` |
+| [按需查找本机工具和 Skill](project-reasoning-loop/references/capability-readiness.md) | `python -B scripts/review_environment.py --input discovery.json` |
 | [分析依赖变化](project-reasoning-loop/references/improvement-review.md#impact) | `python -B scripts/review_impact.py before.json after.json` |
 | [验收与方案对比](project-reasoning-loop/references/improvement-review.md#cycle) | `python -B scripts/review_cycle.py --input receipt.json` |
 | [运行六组变化测试](project-reasoning-loop/references/improvement-review.md#variations) | `python -B scripts/review_variations.py --demo` |
@@ -96,6 +140,10 @@ python -B scripts/validate_records.py --root /path/to/project --require-project-
 
 ## English
 
+The suite adds a local scheduler, a bounded rework loop, programming guidance and optional cross-chat handoffs. Run `python -B project-schedule-loop/scripts/schedule_loop.py --demo` for a self-contained example. The handoff scripts use Node.js 24.
+
+**New in v2.1.5** — Review successful deliveries as well as failures. Test whether a simpler workflow preserves the result. Verify which tool was selected, which version ran and whether the user’s goal was met. When a run stops, reconcile the original operation before retrying. Automatic wake-ups and message delivery require a host integration.
+
 **Project Reasoning Loop** is a semi-automated framework for managing long-running projects, delivered as a Codex Skill. It turns verified project experience into reusable methods and tests those methods in subsequent work.
 
 - **Project loops** track goals, progress and decisions. They verify fixes, look for redundant work even in successful runs and record when a method applies.
@@ -105,7 +153,7 @@ python -B scripts/validate_records.py --root /path/to/project --require-project-
 <details>
 <summary>Installation and integration</summary>
 
-Download the [latest release](https://github.com/EagleRanger/codex-project-reasoning-loop/releases/latest) and extract it into an empty directory. Run the [verification commands](#start) with Python 3.10+ and install the inner `project-reasoning-loop/` folder in your Codex skills directory. Invoke `$project-reasoning-loop` in a new session. Back up the previous Skill directory before an upgrade. Keep the project's `.project-reasoning/` records in place.
+Download the [four-skill suite](https://raw.githubusercontent.com/EagleRanger/codex-project-reasoning-loop/main/downloads/project-loop-suite-v2.1.5.zip) or [core only](https://raw.githubusercontent.com/EagleRanger/codex-project-reasoning-loop/main/downloads/project-reasoning-loop-v2.1.5.zip) and extract it into an empty directory. Run the [verification commands](#start) with Python 3.10+ and install each selected inner Skill folder in your Codex skills directory. Invoke `$project-reasoning-loop` in a new session. Back up the previous Skill directory before an upgrade. Keep the project's `.project-reasoning/` records in place.
 
 Codex owns live task state and approvals. The Skill uses local files and requires no background service. See the [project contract](project-reasoning-loop/references/project-loop-contract.md), [component registry](project-reasoning-loop/references/component-registry.md) and [context lifecycle](project-reasoning-loop/references/context-lifecycle.md).
 

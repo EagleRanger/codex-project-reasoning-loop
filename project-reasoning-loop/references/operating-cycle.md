@@ -48,7 +48,7 @@ Output a compact pre-task note: mode, project-loop identity, task lane, objectiv
 
 ## During-task loop
 
-1. Work in the smallest checkpoint that can disprove the current approach.
+1. For substantial development, redesign or demonstrated repeated cost, challenge the design before coding. Remove each new interface, state, module or rule in thought. Keep it only for a concrete failure or necessary constraint. Choose the shortest working structure and the smallest checkpoint that could disprove it.
 2. Validate the highest-risk assumption before scaling or performing broad mechanical work.
 3. Preserve user changes and inspect current state before editing.
 4. After each meaningful checkpoint, compare observed results with the acceptance evidence.
@@ -71,7 +71,7 @@ Do not commit, push, deploy, publish, delete, or alter global rules unless the u
 
 ## Post-task loop
 
-1. Verify the requested outcome with direct evidence. Tool success alone is not outcome evidence.
+1. Verify the requested outcome with direct evidence. Before declaring a substantial change complete, the original executor [tries one targeted simplification](improvement-review.md#necessity) in isolation, checks protections, real entry, an adverse case and costs, and rechecks any adopted change. Reuse that evidence. Light tasks require no extra review.
 2. Finalize any execution manifest and reconcile it with observed external state. In an execution lane, return the compact execution-to-project packet and stop before changing canonical strategy.
 3. Apply the record admission test to every proposed durable write.
 4. In the project lane, triage returned execution evidence and update `PROJECT_LOOP.md` only when its phase, authority map, task-lane contract, active-workflow pointer, or input/output boundary changed.

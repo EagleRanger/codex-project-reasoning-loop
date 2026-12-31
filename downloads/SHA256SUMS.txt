@@ -1,0 +1,2 @@
+6e8c656241e47928e0494ae17c891f9647f4cb582e0720756b17a191bb570602  project-reasoning-loop-v2.1.5.zip
+16ae338c1691568a699a5de6f8c7ace4fe3648fb0274edd35f44a9b81d74daaf  project-loop-suite-v2.1.5.zip

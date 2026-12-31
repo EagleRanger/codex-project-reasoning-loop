@@ -1,0 +1,4 @@
+interface:
+  display_name: "自我迭代式编程"
+  short_description: "从真实调用处生成和优化代码，用旧错与反例验证，保留有效改法"
+  default_prompt: "用 $iterative-programming 沿原入口开发或优化。小改直接做，实质改动先盘点本轮所有方向与验收，逐项核对原例、反例、实际结果和未验项。"

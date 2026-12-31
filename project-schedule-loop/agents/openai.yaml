@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目自动排期与接续"
+  short_description: "按项目依赖和优先级排期，复核交付、退修并从原步骤接续"
+  default_prompt: "用 $project-schedule-loop 查看本项目当前可执行步骤，核实原授权并按实际验收结果接续。"

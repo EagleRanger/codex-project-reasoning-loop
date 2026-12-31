@@ -52,3 +52,38 @@ class ReviewTests(unittest.TestCase):
     def test_no_silent_narrowing(self):
         self.request["task"]["requirements"]["added"]="/extra"
         self.assertEqual(compare(self.request)["comparison"]["verdict"],"unverified")
+
+
+    def test_unsettled_receipt_cannot_recommend_optimization(self):
+        for state in ("pending","in_flight","inProgress","waiting","canceled","timed-out","inFlight","in progress","queued","running","submitted","unknown","awaiting_approval"):
+            self.new["status"]=state
+            self.assertEqual(compare(self.request)["comparison"]["verdict"],"reject",state)
+
+    def test_complete_status_does_not_clear_pending_state(self):
+        self.new.update(status="success",state="inFlight")
+        self.assertEqual(compare(self.request)["comparison"]["verdict"],"reject")
+
+    def test_json_pointer_escape_is_strict(self):
+        from review_change import pointer
+        for suffix in ("~","~2","~a"):
+            with self.assertRaises(ValueError):
+                pointer({suffix:True},"/"+suffix)
+        self.assertEqual(pointer({"~1":True},"/~01"),True)
+        self.assertEqual(pointer({"/":True},"/~1"),True)
+
+
+    def test_pruning_advice_respects_current_blockers(self):
+        from review_change import structure_review
+        trial=dict(state="candidate",simplified_sha256="f"*64,selected="candidate-1",
+                   attempts=[dict(name="candidate-1",state="prefer_candidate",unknown=[],worse=[],improved=["steps"],proof="a"*64)])
+        task=dict(change="refactor")
+        good=structure_review(task,dict(daily_trial=trial),finish=True)
+        for blocker in (dict(goal_review={"met":False}),dict(owner_review="still blocked"),
+                        dict(diagnostics=["missing source"]),dict(delivery_review={"status":"continue_verification"})):
+            self.assertNotEqual(structure_review(task,dict(daily_trial=trial,**blocker),finish=True),good)
+        self.assertNotEqual(structure_review(task,dict(daily_trial=dict(trial,attempts=[])),finish=True),good)
+        attempts=trial["attempts"]+[dict(trial["attempts"][0],state="reject")]
+        self.assertNotEqual(structure_review(task,dict(daily_trial=dict(trial,attempts=attempts)),finish=True),good)
+        for missing in ("proof","unknown","worse"):
+            row={k:v for k,v in trial["attempts"][0].items() if k!=missing}
+            self.assertNotEqual(structure_review(task,dict(daily_trial=dict(trial,attempts=[row])),finish=True),good)
